@@ -422,6 +422,7 @@ If freeLLMcompress saves you a GPU, you can sponsor development at **[github.com
 
 ## Ecosystem, Community & Acknowledgments
 
+- **Origin:** `freeLLMcompress` is a rebranded evolution of the open-source `modchip` / `llama-modchip` project — the engine, architecture and benchmark heritage come from there, now maintained and distributed under the `freeLLMcompress` name.
 - **Ecosystem & Client Integrations:**
   - **[`Andyyyy64/whichllm`](https://github.com/Andyyyy64/whichllm)** — Hardware-aware local LLM benchmark & engine recommender with first-class `freeLLMcompress` CPU engine support (`v0.6.9+`, thanks to `@hannibal-lee` & `@Andyyyy64` in [#308](https://github.com/Andyyyy64/whichllm/pull/308)).
   - **[`aiko-sudo/LoGPT`](https://github.com/aiko-sudo/LoGPT)** — Private LAN Android + Windows client with native `freeLLMcompress` server integration, on-device GGUF inference, and multi-threaded Hugging Face downloads.
