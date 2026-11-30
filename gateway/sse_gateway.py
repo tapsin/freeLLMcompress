@@ -79,7 +79,7 @@ def _resolve_workspace_dir() -> str:
     env_ws = os.environ.get("WORKSPACE_DIR", "").strip()
     if env_ws:
         return env_ws
-    marker = os.path.join(_REPO_ROOT, ".modchip_workspace")
+    marker = os.path.join(_REPO_ROOT, ".freeLLM_workspace")
     if os.path.isfile(marker):
         try:
             with open(marker, "r", encoding="utf-8") as mf:
@@ -99,7 +99,7 @@ _active_model_cache = {"name": "", "ts": 0.0}
 _active_model_lock = threading.Lock()
 
 
-def _detect_active_model(target_upstream: str = UPSTREAM_BASE, fallback: str = "modchip-local") -> str:
+def _detect_active_model(target_upstream: str = UPSTREAM_BASE, fallback: str = "freeLLM-local") -> str:
     """Dynamically detects the active served model alias (env -> /v1/models -> /props -> default_model)."""
     env_name = os.environ.get("MODCHIP_MODEL_NAME", "").strip()
     if env_name:
@@ -139,7 +139,7 @@ def _detect_active_model(target_upstream: str = UPSTREAM_BASE, fallback: str = "
             _active_model_cache["name"] = detected
             _active_model_cache["ts"] = now
         return detected
-    return fallback or "modchip-local"
+    return fallback or "freeLLM-local"
 
 
 _harp_engine = None
@@ -1154,7 +1154,7 @@ def sanitize_non_streaming_response(resp_dict, schemas=None, max_tool_calls=2):
 
 
 def _build_modchip_telemetry_json() -> dict:
-    """Collects live hardware, per-UID Modchip SHM, and llama-server /slots telemetry."""
+    """Collects live hardware, per-UID freeLLM SHM, and llama-server /slots telemetry."""
     import stat
     import struct
     cpu_model = "CPU"
@@ -1480,7 +1480,7 @@ WEB_UI_HTML = """<!DOCTYPE html>
     <span class="badge" id="status-badge">CONNECTING...</span>
   </div>
   <div style="font-family: var(--font-mono); font-size: 12px; color: var(--muted);" id="cpu-banner">
-    Probing CPU &amp; per-UID Modchip SHM...
+    Probing CPU &amp; per-UID freeLLM SHM...
   </div>
 </header>
 
@@ -1506,7 +1506,7 @@ WEB_UI_HTML = """<!DOCTYPE html>
     <div class="hud-sub" id="hud-hp">2MB THP: -- GiB</div>
   </div>
   <div class="hud-card">
-    <div class="hud-label">🔧 Modchip Locks</div>
+    <div class="hud-label">🔧 freeLLM Locks</div>
     <div class="hud-val cyan" id="hud-locks">MoE Top-K=Auto</div>
     <div class="hud-sub" id="hud-l3">L3 Win: 2048t | Full 256K</div>
   </div>
@@ -1544,7 +1544,7 @@ let activeModel = '';
 
 async function pollTelemetry() {
   try {
-    const r = await fetch('/api/modchip');
+    const r = await fetch('/api/freeLLM');
     if (!r.ok) return;
     const d = await r.json();
     if (d.active_model) activeModel = d.active_model;
@@ -1625,14 +1625,14 @@ async function sendMessage() {
   try {
     if (!activeModel) {
       try {
-        const mr = await fetch('/api/modchip');
+        const mr = await fetch('/api/freeLLM');
         if (mr.ok) { const md = await mr.json(); if (md.active_model) activeModel = md.active_model; }
       } catch (e) {}
     }
     const lowModel = (activeModel || '').toLowerCase();
     const isQwen38_32GB = (lowModel.includes('qwen3.8') || lowModel.includes('qwen38') || lowModel.includes('qwen4exp')) && lowModel.includes('32gb');
     const reqBody = {
-      model: activeModel || 'modchip-local',
+      model: activeModel || 'freeLLM-local',
       messages: historyMsgs,
       stream: true,
       max_tokens: (budget !== 0 ? 16384 : 4096),
@@ -1749,7 +1749,7 @@ class GatewayHandler(BaseHTTPRequestHandler):
         pass
 
     def send_cors_headers(self):
-        self.send_header("X-Modchip-Gateway", GATEWAY_BUILD_HASH)
+        self.send_header("X-freeLLM-Gateway", GATEWAY_BUILD_HASH)
         if not GATEWAY_CORS_ORIGIN:
             return
         self.send_header("Access-Control-Allow-Origin", GATEWAY_CORS_ORIGIN)
@@ -1808,7 +1808,7 @@ class GatewayHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
-        if clean_path == "/api/modchip":
+        if clean_path == "/api/freeLLM":
             body = json.dumps(_build_modchip_telemetry_json()).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -1909,9 +1909,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         body_bytes = self.rfile.read(length) if length else b""
 
         # Session tracking: bind session header and client IP
-        session_id = self.headers.get("X-Session-ID") or self.headers.get("X-Modchip-Session")
+        session_id = self.headers.get("X-Session-ID") or self.headers.get("X-freeLLM-Session")
         client_ip = self.client_address[0]
-        init_mode = (self.headers.get("X-Init-Think") or self.headers.get("X-Modchip-Init-Think") or "").lower()
+        init_mode = (self.headers.get("X-Init-Think") or self.headers.get("X-freeLLM-Init-Think") or "").lower()
 
         if session_id:
             active_mode = get_session_mode(session_id, init_mode)
@@ -2056,8 +2056,8 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 # Intercept Claude Code background utility probes (topic/title classifiers, file-path extractors,
                 # or explicit GATEWAY_INTERCEPT_ALL_PROBES=1) so they never overwrite or block Slot 0,
                 # while still forwarding legitimate non-streaming or tool-less /v1/messages requests.
-                is_direct = self.headers.get("X-Direct") or self.headers.get("X-Modchip-Direct")
-                is_prewarm = self.headers.get("X-Prewarm") or self.headers.get("X-Modchip-Prewarm")
+                is_direct = self.headers.get("X-Direct") or self.headers.get("X-freeLLM-Direct")
+                is_prewarm = self.headers.get("X-Prewarm") or self.headers.get("X-freeLLM-Prewarm")
                 if (not data.get("tools") or not is_stream) and not is_direct and not is_prewarm:
                     raw_str = json.dumps(data)
                     is_claude_bg_probe = (
@@ -2083,7 +2083,7 @@ class GatewayHandler(BaseHTTPRequestHandler):
                     data.pop("_ preserved_memory", None)
 
                 # Resolve active model alias dynamically so Qwen3.8 / DeepSeek-V4 / Nemotron keep their true identity
-                resolved_model = _detect_active_model(UPSTREAM_BASE, fallback=str(data.get("model") or "modchip-local"))
+                resolved_model = _detect_active_model(UPSTREAM_BASE, fallback=str(data.get("model") or "freeLLM-local"))
 
                 # SINGLE CENTRALIZED SYSTEM PROMPT (gateway/system_prompt.md)
                 _sys_prompt_path = os.environ.get(

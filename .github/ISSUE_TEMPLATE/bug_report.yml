@@ -38,7 +38,7 @@ body:
     id: repro
     attributes:
       label: "Steps to Reproduce & Exact Command"
-      description: "Include the exact `./install.sh`, `./modchip`, or `llama-server` command."
+      description: "Include the exact `./install.sh`, `./freeLLM`, or `llama-server` command."
     validations:
       required: true
 

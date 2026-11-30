@@ -81,8 +81,8 @@ PYEOF
     fi
 }
 
-if [[ -z "${WORKSPACE_DIR:-}" && -f "${REPO_ROOT}/.modchip_workspace" ]]; then
-    SAVED_WS="$(head -n 1 "${REPO_ROOT}/.modchip_workspace" 2>/dev/null | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' || true)"
+if [[ -z "${WORKSPACE_DIR:-}" && -f "${REPO_ROOT}/.freeLLM_workspace" ]]; then
+    SAVED_WS="$(head -n 1 "${REPO_ROOT}/.freeLLM_workspace" 2>/dev/null | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' || true)"
     [[ -n "$SAVED_WS" ]] && WORKSPACE_DIR="$SAVED_WS"
 fi
 WORKSPACE_DIR="${WORKSPACE_DIR:-${REPO_ROOT}/workspace}"
@@ -923,7 +923,7 @@ else
 fi
 
 mkdir -p "${WORKSPACE_DIR}/run"
-printf '%s\n' "${WORKSPACE_DIR}" > "${REPO_ROOT}/.modchip_workspace"
+printf '%s\n' "${WORKSPACE_DIR}" > "${REPO_ROOT}/.freeLLM_workspace"
 printf '%s\n' "${SERVER_PORT}" > "${WORKSPACE_DIR}/run/server_port"
 if [[ -n "$MODEL_PATH" ]]; then
     case "$MODEL_PATH" in
@@ -1224,12 +1224,12 @@ chmod +x "${REPO_ROOT}/start_gateway.sh"
 echo "=============================================================================="
 echo " [+] FREELLMCOMPRESS v3.2.2 INSTALLATION COMPLETE!"
 echo "=============================================================================="
-echo " Quickest way to start & chat (Unified ./modchip CLI):"
-echo "      ./modchip start        # Starts server + gateway in background"
-echo "      ./modchip chat         # Interactive terminal chat with live tok/s"
-echo "      ./modchip share        # Share as an OpenAI-compatible API (choose port + key)"
-echo "      ./modchip bench        # Run 30s benchmark & print shareable scorecard"
-echo "      ./modchip claude       # Launch Claude Code connected to local CPU engine"
+echo " Quickest way to start & chat (Unified ./freeLLM CLI):"
+echo "      ./freeLLM start        # Starts server + gateway in background"
+echo "      ./freeLLM chat         # Interactive terminal chat with live tok/s"
+echo "      ./freeLLM share        # Share as an OpenAI-compatible API (choose port + key)"
+echo "      ./freeLLM bench        # Run 30s benchmark & print shareable scorecard"
+echo "      ./freeLLM claude       # Launch Claude Code connected to local CPU engine"
 echo ""
 echo " Or open the Live Web Chat & Telemetry HUD in your browser:"
 echo "      http://${GATEWAY_HOST}:${GATEWAY_PORT}"

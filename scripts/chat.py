@@ -40,7 +40,7 @@ def detect_endpoint(explicit_url: Optional[str] = None) -> str:
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ws_dir = os.environ.get("WORKSPACE_DIR", "").strip()
     if not ws_dir:
-        ws_marker = os.path.join(repo_root, ".modchip_workspace")
+        ws_marker = os.path.join(repo_root, ".freeLLM_workspace")
         if os.path.isfile(ws_marker):
             try:
                 with open(ws_marker, "r", encoding="utf-8") as wf:
@@ -80,7 +80,7 @@ def detect_endpoint(explicit_url: Optional[str] = None) -> str:
             u = f"http://{h}:{p}"
             if u not in candidates:
                 candidates.append(u)
-    cfg_path = os.path.expanduser("~/.config/modchip/remote_url")
+    cfg_path = os.path.expanduser("~/.config/freeLLM/remote_url")
     if os.path.isfile(cfg_path):
         try:
             with open(cfg_path, "r", encoding="utf-8") as f:
@@ -365,7 +365,7 @@ def _resolve_workspace_dir() -> str:
     if env_ws:
         return env_ws
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    marker = os.path.join(repo_root, ".modchip_workspace")
+    marker = os.path.join(repo_root, ".freeLLM_workspace")
     if os.path.isfile(marker):
         try:
             with open(marker, "r", encoding="utf-8") as mf:
@@ -550,7 +550,7 @@ def get_server_affinity_summary(base_url: str) -> str:
             ):
                 meta_parts.append(f"LP-E {active_lpe} included via TASKSET_MASK")
             else:
-                meta_parts.append(f"LP-E {active_lpe} active — run './modchip restart' to exclude")
+                meta_parts.append(f"LP-E {active_lpe} active — run './freeLLM restart' to exclude")
         else:
             meta_parts.append(f"excluded L3-less LP-E: {dropped}")
 
@@ -560,7 +560,7 @@ def get_server_affinity_summary(base_url: str) -> str:
 
 def _report_connection_error(base_url: str, err: Exception) -> None:
     print(f"\n{YELLOW}[!] Connection error ({base_url}): {err}{RESET}")
-    print(f"    Make sure the server is running via: {BOLD}./modchip start{RESET}\n")
+    print(f"    Make sure the server is running via: {BOLD}./freeLLM start{RESET}\n")
 
 
 def stream_chat_turn(
@@ -577,7 +577,7 @@ def stream_chat_turn(
     is_qwen38_32gb = ("qwen3.8" in low_m or "qwen38" in low_m) and "32gb" in low_m
     eff_max_tokens = max(max_tokens, 16384) if think_budget != 0 else max_tokens
     payload: Dict[str, object] = {
-        "model": raw_model_id or "modchip-local",
+        "model": raw_model_id or "freeLLM-local",
         "messages": messages,
         "stream": True,
         "max_tokens": eff_max_tokens,
@@ -739,8 +739,8 @@ def run_benchmark_suite(base_url: str) -> None:
         hw_scorecard = f"{cpu} ({ram} RAM, {hp})"
     else:
         cpu, ram, hp = "Remote CPU Host", "Remote RAM", "Remote"
-        hw_header = f"{BOLD}Remote Endpoint{RESET} (run './modchip bench' on the server host for CPU/THP info)"
-        hw_scorecard = f"Remote ({base_url} — run './modchip bench' on server host for CPU/THP info)"
+        hw_header = f"{BOLD}Remote Endpoint{RESET} (run './freeLLM bench' on the server host for CPU/THP info)"
+        hw_scorecard = f"Remote ({base_url} — run './freeLLM bench' on server host for CPU/THP info)"
     aff_header = get_server_affinity_summary(base_url)
     raw_model, model_display, prompt_label = detect_active_model(base_url)
     spec_lbl = "RouteCrack 2.0"

@@ -1,27 +1,27 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# ♟️ ./modchip — Unified CLI for freeLLMcompress v3.2.2 (16GB / 32GB / 64GB MaxQ)
+# ♟️ ./freeLLM — Unified CLI for freeLLMcompress v3.2.2 (16GB / 32GB / 64GB MaxQ)
 # ==============================================================================
 # Usage:
-#   ./modchip setup [args]          # Install unified v3.2.2 engine & select 16GB/32GB/64GB GGUF
-#   ./modchip download-bin [--all-tools] [dir]  # Download CPU-matched Linux x86_64 v3.2.2 binary (--all-tools adds bench/perplexity/quantize)
-#   ./modchip start [model.gguf]    # Start v3.2.2 CPU/Hybrid Server + Web UI Gateway in background
-#   ./modchip chat [-p "prompt"]    # Interactive terminal chat with live tok/s & RouteCrack 2.0 telemetry
-#   ./modchip share [--port N]      # Share the chat engine as an OpenAI-compatible API (TUI)
-#   ./modchip bench                 # Run 2-stage speed test & print shareable CPU scorecard
-#   ./modchip eval [args]           # Run 100-pt Quality, Tool-Calling, Coding & Needle Gate
-#   ./modchip web                   # Open Live Web Chat & Telemetry HUD (http://127.0.0.1:8787)
-#   ./modchip claude [args]         # Launch Claude Code CLI wired to local CPU engine
-#   ./modchip status                # Inspect live server, HugePages & per-UID Modchip SHM
-#   ./modchip checksums             # Print pinned v3.2.2 Fleet GGUF & portable binary SHA-256s
-#   ./modchip tui                   # Launch interactive Curses TUI controller
-#   ./modchip stop                  # Stop background server & gateway
+#   ./freeLLM setup [args]          # Install unified v3.2.2 engine & select 16GB/32GB/64GB GGUF
+#   ./freeLLM download-bin [--all-tools] [dir]  # Download CPU-matched Linux x86_64 v3.2.2 binary (--all-tools adds bench/perplexity/quantize)
+#   ./freeLLM start [model.gguf]    # Start v3.2.2 CPU/Hybrid Server + Web UI Gateway in background
+#   ./freeLLM chat [-p "prompt"]    # Interactive terminal chat with live tok/s & RouteCrack 2.0 telemetry
+#   ./freeLLM share [--port N]      # Share the chat engine as an OpenAI-compatible API (TUI)
+#   ./freeLLM bench                 # Run 2-stage speed test & print shareable CPU scorecard
+#   ./freeLLM eval [args]           # Run 100-pt Quality, Tool-Calling, Coding & Needle Gate
+#   ./freeLLM web                   # Open Live Web Chat & Telemetry HUD (http://127.0.0.1:8787)
+#   ./freeLLM claude [args]         # Launch Claude Code CLI wired to local CPU engine
+#   ./freeLLM status                # Inspect live server, HugePages & per-UID freeLLM SHM
+#   ./freeLLM checksums             # Print pinned v3.2.2 Fleet GGUF & portable binary SHA-256s
+#   ./freeLLM tui                   # Launch interactive Curses TUI controller
+#   ./freeLLM stop                  # Stop background server & gateway
 # ==============================================================================
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [[ -z "${WORKSPACE_DIR:-}" && -f "${REPO_ROOT}/.modchip_workspace" ]]; then
-    SAVED_WS="$(head -n 1 "${REPO_ROOT}/.modchip_workspace" 2>/dev/null | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' || true)"
+if [[ -z "${WORKSPACE_DIR:-}" && -f "${REPO_ROOT}/.freeLLM_workspace" ]]; then
+    SAVED_WS="$(head -n 1 "${REPO_ROOT}/.freeLLM_workspace" 2>/dev/null | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' || true)"
     [[ -n "$SAVED_WS" ]] && WORKSPACE_DIR="$SAVED_WS"
 fi
 WORKSPACE_DIR="${WORKSPACE_DIR:-${REPO_ROOT}/workspace}"
@@ -180,9 +180,9 @@ find_any_active_endpoint() {
             return 0
         fi
     done
-    if [[ -f "${HOME}/.config/modchip/remote_url" ]]; then
+    if [[ -f "${HOME}/.config/freeLLM/remote_url" ]]; then
         local cfg_url
-        cfg_url="$(head -n 1 "${HOME}/.config/modchip/remote_url" | tr -d '[:space:]')"
+        cfg_url="$(head -n 1 "${HOME}/.config/freeLLM/remote_url" | tr -d '[:space:]')"
         if [[ -n "$cfg_url" ]] && is_url_up "$cfg_url"; then
             echo "${cfg_url%/}"
             return 0
@@ -207,7 +207,7 @@ cmd_setup() {
             exec "${REPO_ROOT}/apple-silicon/setup.sh" "$@"
             ;;
         MINGW*|MSYS*|CYGWIN*)
-            exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${REPO_ROOT}/windows/modchip_win.ps1" "$@"
+            exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${REPO_ROOT}/windows/freeLLM_win.ps1" "$@"
             ;;
         *)
             exec "${REPO_ROOT}/install.sh" "$@"
@@ -283,15 +283,15 @@ cmd_start() {
             fi
             ;;
         MINGW*|MSYS*|CYGWIN*)
-            echo -e "${CYAN}[*] Windows detected — launching windows/modchip_win.ps1...${RESET}"
-            exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${REPO_ROOT}/windows/modchip_win.ps1" "$@"
+            echo -e "${CYAN}[*] Windows detected — launching windows/freeLLM_win.ps1...${RESET}"
+            exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${REPO_ROOT}/windows/freeLLM_win.ps1" "$@"
             ;;
     esac
 
     if [[ ! -f "$model" ]]; then
         echo -e "${YELLOW}[!] Model file not found at: ${model}${RESET}"
-        echo -e "    • Run ${BOLD}./modchip setup${RESET} to install the v3.2.2 engine & select your RAM tier (16 GB / 32 GB / 64 GB),"
-        echo -e "    • Or bring your own GGUF: ${BOLD}./modchip start /path/to/your_model.gguf${RESET}"
+        echo -e "    • Run ${BOLD}./freeLLM setup${RESET} to install the v3.2.2 engine & select your RAM tier (16 GB / 32 GB / 64 GB),"
+        echo -e "    • Or bring your own GGUF: ${BOLD}./freeLLM start /path/to/your_model.gguf${RESET}"
         exit 1
     fi
 
@@ -315,7 +315,7 @@ cmd_start() {
                 live_model="$(curl -sf --max-time 1 "http://${probe_h}:${SERVER_PORT}/v1/models" 2>/dev/null | python3 -c 'import sys,json; d=json.load(sys.stdin); m=(d.get("data") or d.get("models") or [{}])[0]; s=(m.get("id") or m.get("name") or ""); print(s if s.lower().endswith(".gguf") else "")' 2>/dev/null || true)"
             fi
             if [[ -n "$live_model" && "$(basename "$live_model")" != "$(basename "$model")" ]]; then
-                echo -e "${YELLOW}[!] Active server is currently serving $(basename "$live_model"); run './modchip restart \"${model}\"' to switch models.${RESET}"
+                echo -e "${YELLOW}[!] Active server is currently serving $(basename "$live_model"); run './freeLLM restart \"${model}\"' to switch models.${RESET}"
             else
                 printf '%s\n' "$model" > "$DEFAULT_MODEL_FILE"
                 DEFAULT_MODEL="$model"
@@ -323,7 +323,7 @@ cmd_start() {
         fi
     else
         if [[ ! -x "${REPO_ROOT}/start_server.sh" ]]; then
-            echo -e "${YELLOW}[!] start_server.sh not found. Running './modchip setup --skip-model --model $model' first...${RESET}"
+            echo -e "${YELLOW}[!] start_server.sh not found. Running './freeLLM setup --skip-model --model $model' first...${RESET}"
             "${REPO_ROOT}/install.sh" --skip-model --model "$model"
         fi
         echo -e "${CYAN}[*] Starting freeLLMcompress v3.2.2 Engine ($(basename "$model")) in background...${RESET}"
@@ -341,7 +341,7 @@ cmd_start() {
         [[ "$probe_gw" == "0.0.0.0" ]] && probe_gw="127.0.0.1"
         local disk_gw_hash live_gw_hash prev_gw_host=""
         disk_gw_hash="$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest()[:16])' "${REPO_ROOT}/gateway/sse_gateway.py" 2>/dev/null || true)"
-        live_gw_hash="$(curl -s -X OPTIONS -D - -o /dev/null --max-time 2 "http://${probe_gw}:${GATEWAY_PORT}/" 2>/dev/null | awk 'tolower($1)=="x-modchip-gateway:" {gsub(/\r/,"",$2); print $2; exit}' || true)"
+        live_gw_hash="$(curl -s -X OPTIONS -D - -o /dev/null --max-time 2 "http://${probe_gw}:${GATEWAY_PORT}/" 2>/dev/null | awk 'tolower($1)=="x-freeLLM-gateway:" {gsub(/\r/,"",$2); print $2; exit}' || true)"
         if [[ -f "$GATEWAY_HOST_FILE" ]]; then
             prev_gw_host="$(head -n 1 "$GATEWAY_HOST_FILE" 2>/dev/null | tr -d '[:space:]' || true)"
         fi
@@ -372,7 +372,7 @@ cmd_start() {
                 if ! is_port_up "$GATEWAY_PORT" "$GATEWAY_HOST"; then
                     start_gw=1
                 else
-                    echo -e "${YELLOW}[!] Gateway pid ${gw_pid} did not exit cleanly; run './modchip stop' to force-restart.${RESET}"
+                    echo -e "${YELLOW}[!] Gateway pid ${gw_pid} did not exit cleanly; run './freeLLM stop' to force-restart.${RESET}"
                 fi
             else
                 echo -e "${GREEN}[✓] Agentic SSE Gateway & Web HUD already listening on http://${GATEWAY_HOST}:${GATEWAY_PORT}${RESET}"
@@ -424,11 +424,11 @@ cmd_start() {
     echo -e "${BOLD}${GREEN}║   freeLLMcompress v3.2.2 is LIVE — Choose how you want to interact:            ║${RESET}"
     echo -e "${BOLD}${GREEN}╠══════════════════════════════════════════════════════════════════════════════╣${RESET}"
     echo -e "  🌐 ${BOLD}Live Web Chat & Telemetry HUD${RESET} : ${CYAN}http://${GATEWAY_HOST}:${GATEWAY_PORT}${RESET}"
-    echo -e "  💬 ${BOLD}Interactive Terminal Chat${RESET}     : ${GREEN}./modchip chat${RESET}"
-    echo -e "  ?? ${BOLD}Share as OpenAI API${RESET}           : ${GREEN}./modchip share${RESET}"
-    echo -e "  📊 ${BOLD}Run 2-Stage Speed Benchmark${RESET}   : ${GREEN}./modchip bench${RESET}"
-    echo -e "  🤖 ${BOLD}Launch Claude Code Agent CLI${RESET}  : ${GREEN}./modchip claude${RESET}"
-    echo -e "  🛑 ${BOLD}Stop Background Services${RESET}      : ${YELLOW}./modchip stop${RESET}"
+    echo -e "  💬 ${BOLD}Interactive Terminal Chat${RESET}     : ${GREEN}./freeLLM chat${RESET}"
+    echo -e "  ?? ${BOLD}Share as OpenAI API${RESET}           : ${GREEN}./freeLLM share${RESET}"
+    echo -e "  📊 ${BOLD}Run 2-Stage Speed Benchmark${RESET}   : ${GREEN}./freeLLM bench${RESET}"
+    echo -e "  🤖 ${BOLD}Launch Claude Code Agent CLI${RESET}  : ${GREEN}./freeLLM claude${RESET}"
+    echo -e "  🛑 ${BOLD}Stop Background Services${RESET}      : ${YELLOW}./freeLLM stop${RESET}"
     echo -e "${BOLD}${GREEN}╚══════════════════════════════════════════════════════════════════════════════╝${RESET}"
 }
 
@@ -494,7 +494,7 @@ cmd_status() {
             echo -e "${GREEN}${BOLD}[WEB UI]${RESET} Live Web Chat & Telemetry HUD: ${CYAN}http://${GATEWAY_HOST}:${GATEWAY_PORT}${RESET}"
         fi
     else
-        echo -e "${YELLOW}[OFFLINE]${RESET} No active server detected. Run ${BOLD}./modchip start${RESET} to launch."
+        echo -e "${YELLOW}[OFFLINE]${RESET} No active server detected. Run ${BOLD}./freeLLM start${RESET} to launch."
     fi
 }
 
@@ -556,8 +556,8 @@ cmd_quantize() {
         exec "$qbin" "$@"
     fi
     echo -e "${CYAN}[i] Pre-quantized MaxQ v3.2.2 checkpoints (16 GB / 32 GB / 64 GB) are distributed directly on Hugging Face:${RESET}"
-    echo -e "    Run ${BOLD}./modchip setup${RESET} to download & verify any Aligned or Abliterated checkpoint."
-    echo -e "    For standard GGUF quantization via llama-quantize, install all binaries with ${BOLD}./modchip download-bin --all-tools${RESET}."
+    echo -e "    Run ${BOLD}./freeLLM setup${RESET} to download & verify any Aligned or Abliterated checkpoint."
+    echo -e "    For standard GGUF quantization via llama-quantize, install all binaries with ${BOLD}./freeLLM download-bin --all-tools${RESET}."
 }
 
 cmd_claude() {
@@ -657,7 +657,7 @@ cmd_download_bin() {
                 shift
                 ;;
             -h|--help)
-                echo "Usage: ./modchip download-bin [--all-tools] [dest_dir]"
+                echo "Usage: ./freeLLM download-bin [--all-tools] [dest_dir]"
                 echo "  --all-tools   Also download llama-bench, llama-perplexity, and llama-quantize"
                 echo "                (equivalent to MODCHIP_ALL_TOOLS=1)"
                 return 0
@@ -674,7 +674,7 @@ cmd_download_bin() {
     done
     mkdir -p "$dest_dir"
     if [[ "$(uname -s)" != "Linux" || "$(uname -m)" != "x86_64" ]]; then
-        echo -e "${YELLOW}[!] Prebuilt Linux x86_64 binaries do not match $(uname -s)/$(uname -m); run './modchip setup' to build natively.${RESET}"
+        echo -e "${YELLOW}[!] Prebuilt Linux x86_64 binaries do not match $(uname -s)/$(uname -m); run './freeLLM setup' to build natively.${RESET}"
         exit 1
     fi
     local flags=""
@@ -693,7 +693,7 @@ cmd_download_bin() {
         ppl_sha256="19f35504b91a392ad5682426737d1567e9fa13c33b19ce3662aa1f556932f08b"
         qnt_sha256="f34d3f046513d535d392dfaa6a44a2045a69abbfc945a71c4a5ee524bd2c3a43"
     elif ! echo "$flags" | grep -q "avx2"; then
-        echo -e "${YELLOW}[!] CPU lacks AVX2; run './modchip setup --source' to compile scalar/AVX1 fallback from source.${RESET}"
+        echo -e "${YELLOW}[!] CPU lacks AVX2; run './freeLLM setup --source' to compile scalar/AVX1 fallback from source.${RESET}"
         exit 1
     fi
     local srv_asset="llama-server-modchip-linux-x86_64-${isa_suffix}"
@@ -718,7 +718,7 @@ cmd_download_bin() {
     fi
     chmod +x "${dest_dir}/${srv_asset}.part"
     if ! "${dest_dir}/${srv_asset}.part" --version >/dev/null 2>&1; then
-        echo -e "${YELLOW}[!] Downloaded ${srv_asset} failed --version check on this host; run './modchip setup --source' to compile natively.${RESET}" >&2
+        echo -e "${YELLOW}[!] Downloaded ${srv_asset} failed --version check on this host; run './freeLLM setup --source' to compile natively.${RESET}" >&2
         rm -f "${dest_dir}/${srv_asset}.part"
         exit 1
     fi

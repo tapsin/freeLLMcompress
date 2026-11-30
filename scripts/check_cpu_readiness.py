@@ -943,7 +943,7 @@ def evaluate_readiness(cpu, mem, measured_bw_gbs):
     elif tool_json_tps >= 45.0:
         if cpu.get("os") == "Darwin" and cpu.get("arch") == "arm64":
             tier = "TIER S — APPLE SILICON HIGH-BANDWIDTH UNIFIED MEMORY (METAL + NEON)"
-            summary = "High-bandwidth Unified Memory detected; './modchip setup' enables zero-copy Metal GPU + NEON SDOT."
+            summary = "High-bandwidth Unified Memory detected; './freeLLM setup' enables zero-copy Metal GPU + NEON SDOT."
         else:
             tier = "TIER S — SERVER / WORKSTATION CLASS (ULTRA-FAST CPU INFERENCE)"
             summary = "Multi-channel DDR5 / large LLC detected. Outperforms reference Zen 5 testbed by a wide margin."
@@ -969,7 +969,7 @@ def evaluate_readiness(cpu, mem, measured_bw_gbs):
             else (
                 "llama-server-modchip-linux-x86_64-avx2"
                 if (cpu.get("os") == "Linux" and cpu.get("arch") == "x86_64" and has_avx2)
-                else "build-from-source (./modchip setup --source)"
+                else "build-from-source (./freeLLM setup --source)"
             )
         ),
         "l3_status": l3_status,
@@ -1266,7 +1266,7 @@ def main():
     if args.model in ("all", "both", "30b"):
         ctx_note = "CPU-only NEON baseline; Metal GPU offload adds ~1.3-2.0x prefill" if (cpu.get("os") == "Darwin" and cpu.get("arch") == "arm64") else "16 GB Tier: VQ3-64 13.30 GiB / MaxQ-16GB 13.39 GiB"
         print(f"\n [2C] NEMOTRON-3.5-30B-A3B ANALYTICAL BANDWIDTH ESTIMATES ({ctx_note})")
-        print(f"      (Heuristic hardware-roofline projections — run './modchip bench' for empirical tok/s)")
+        print(f"      (Heuristic hardware-roofline projections — run './freeLLM bench' for empirical tok/s)")
         print(f"  • Slot 0 Disk Snapshot Restore (22.2K tok) : ~{e['slot_restore_ms']:.1f} ms")
         print(f"  • Warm Interactive TTFT (40-tool prefix)   : ~{e['warm_ttft_sec']:.2f} s")
         if cpu.get("is_hybrid"):
@@ -1286,12 +1286,12 @@ def main():
     if cpu.get("os") == "Darwin" and cpu.get("arch") == "arm64":
         print(f"\n [4] RECOMMENDED LAUNCH COMMANDS FOR APPLE SILICON (Metal + NEON SDOT)")
         print(f"  git clone https://github.com/tapsin/freeLLMcompress.git && cd freeLLMcompress")
-        print(f"  ./modchip setup     # builds native arm64 + Metal (standard ggml & Fractal-64 type 44 shaders)")
-        print(f"  ./modchip start && ./modchip bench")
+        print(f"  ./freeLLM setup     # builds native arm64 + Metal (standard ggml & Fractal-64 type 44 shaders)")
+        print(f"  ./freeLLM start && ./freeLLM bench")
     elif cpu.get("os") == "Windows":
         core_mask = sum(1 << c for c in cpu.get("physical_core_ids", [])) or 1
         print(f"\n [4] RECOMMENDED LAUNCH FLAGS FOR THIS CPU (Windows / PowerShell)")
-        print(f"  One-click GPU+CPU launcher: windows\\AVVIA_MODCHIP.bat  (see windows\\README.md)")
+        print(f"  One-click GPU+CPU launcher: windows\\AVVIA_FREELLM.bat  (see windows\\README.md)")
         print(f"  $env:LLAMA_KV_L3_WINDOW=2048; $env:LLAMA_ATTN_WINDOW=0; $env:LLAMA_ATTN_SINKS=16")
         print(f"  $env:LLAMA_SWA_STRIDE=1; $env:LLAMA_KV_DISABLE_CHUNKING=1; $env:OMP_PROC_BIND='close'; $env:OMP_PLACES='cores'")
         print(f"  llama-server.exe --model NVIDIA-Nemotron-3.5-30B-A3B-VQ3-64.gguf `")
@@ -1301,8 +1301,8 @@ def main():
         print(f"    --spec-type routecrack2")
     else:
         print(f"\n [4] RECOMMENDED LAUNCH FLAGS FOR THIS CPU (via freeLLMcompress.py, non-convoy -t {decode_threads} --poll 0)")
-        print(f"  ./modchip setup --preset {rep_qwen['recommended_preset']}")
-        print(f"  ./modchip setup --preset monza   # Inkling-2-Mini Monza-RS v3 (26.07B Looped-MoE · 14.34 GiB · Apache 2.0)")
+        print(f"  ./freeLLM setup --preset {rep_qwen['recommended_preset']}")
+        print(f"  ./freeLLM setup --preset monza   # Inkling-2-Mini Monza-RS v3 (26.07B Looped-MoE · 14.34 GiB · Apache 2.0)")
         print(f"  python3 scripts/freeLLMcompress.py --model /path/to/model.gguf --apply-shm --print-cmd")
         print(f"  export LLAMA_KV_L3_WINDOW=2048 LLAMA_ATTN_WINDOW=0 LLAMA_ATTN_SINKS=16 LLAMA_SWA_STRIDE=1 LLAMA_KV_DISABLE_CHUNKING=1 OMP_PROC_BIND=close OMP_PLACES=cores")
         print(f"  taskset -c {cpu['taskset_mask']} llama-server --model NVIDIA-Nemotron-3.5-30B-A3B-VQ3-64.gguf \\")

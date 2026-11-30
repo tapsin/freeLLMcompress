@@ -13,7 +13,7 @@ In `v3.2.2`, **`Qwen3.8-Flash-Next-MaxQ-64GB/32GB`**, **`DeepSeek-V4-Flash-0731-
 
 ## 2. What had to change for Windows
 
-The shipped POSIX scripts (`install.sh`, `modchip`, `scripts/build_zen5_llama.sh`) rely on Linux/macOS APIs (`taskset`, `/dev/shm/freeLLMcompress_<uid>.bin`, `sys/mman.h`), and GCC/MinGW-w64 on Windows x64 differs from Linux System V AMD64 in both ABI register preservation and PE/COFF `.rdata` alignment.
+The shipped POSIX scripts (`install.sh`, `freeLLM`, `scripts/build_zen5_llama.sh`) rely on Linux/macOS APIs (`taskset`, `/dev/shm/freeLLMcompress_<uid>.bin`, `sys/mman.h`), and GCC/MinGW-w64 on Windows x64 differs from Linux System V AMD64 in both ABI register preservation and PE/COFF `.rdata` alignment.
 
 Five source and toolchain fixes are integrated into [`patches/freeLLMcompress-v3.2.patch`](../patches/freeLLMcompress-v3.2.patch) and [`windows/build_patched_engine.ps1`](../windows/build_patched_engine.ps1):
 
@@ -61,13 +61,13 @@ Context scaling: 32K → 6.7, 128K → 6.9, 256K → 6.6 tok/s. The full **1M co
 ## 5. Why a 12 GB GPU does not help `DeepSeek-V4 284B`
 
 1. MoE experts occupy ~55 GB of the 57.99 GiB `MaxQ-v4` checkpoint — only 5–7 of 43 layers fit in 12 GB VRAM (~15% of the work), so PCIe transfer synchronization between GPU and CPU layers costs more than partial MoE offload saves.
-2. Note also that custom `GGML_TYPE_FRACTAL_64` (`type 44`) and `GGML_TYPE_VQ3_64` (`type 45`) kernels (used on `Nemotron VQ3-64` / `Fractal-64`) are CPU-only on Windows/Linux (no CUDA/Vulkan shader; Apple Metal supports `type 44`). For CUDA/Vulkan hybrid GPU+CPU offload on 16 GB models, select 100% standard `ggml` checkpoints (`Nemotron MaxQ-16GB` `13.39 GiB`, `Fractal-MXFP4`, or `Q4_0`) via `windows\AVVIA_MODCHIP.bat`.
+2. Note also that custom `GGML_TYPE_FRACTAL_64` (`type 44`) and `GGML_TYPE_VQ3_64` (`type 45`) kernels (used on `Nemotron VQ3-64` / `Fractal-64`) are CPU-only on Windows/Linux (no CUDA/Vulkan shader; Apple Metal supports `type 44`). For CUDA/Vulkan hybrid GPU+CPU offload on 16 GB models, select 100% standard `ggml` checkpoints (`Nemotron MaxQ-16GB` `13.39 GiB`, `Fractal-MXFP4`, or `Q4_0`) via `windows\AVVIA_FREELLM.bat`.
 
-Net result: on a 12 GB card `DeepSeek-V4 284B` is faster on CPU alone. (For 30B/14B/8B standard `Q4_0`, `MXFP4`, or `MaxQ-16GB` checkpoints where the dense trunk runs natively on CUDA/Vulkan, use `windows\AVVIA_MODCHIP.bat` instead.)
+Net result: on a 12 GB card `DeepSeek-V4 284B` is faster on CPU alone. (For 30B/14B/8B standard `Q4_0`, `MXFP4`, or `MaxQ-16GB` checkpoints where the dense trunk runs natively on CUDA/Vulkan, use `windows\AVVIA_FREELLM.bat` instead.)
 
 ## 6. Operational notes & pitfalls
 
-1. **Never set `DSV4_MOE_TOPK` / `LLAMA_MOE_TOP_K` in the environment for `DeepSeek-V4`.** During load the engine derives `ffn_gate_tid2eid` dimensions from that variable; because the GGUF stores 6 hash-routed experts, any other value aborts with `expected 4, 129280, got 6, 129280`. Drive runtime Top-K pruning exclusively through per-user `DSV4_MOE_CFG_PATH` (`$LOCALAPPDATA\freeLLMcompress\dsv4_moe_cfg.bin` via `modchip_dsv4.ps1 -Fast`).
+1. **Never set `DSV4_MOE_TOPK` / `LLAMA_MOE_TOP_K` in the environment for `DeepSeek-V4`.** During load the engine derives `ffn_gate_tid2eid` dimensions from that variable; because the GGUF stores 6 hash-routed experts, any other value aborts with `expected 4, 129280, got 6, 129280`. Drive runtime Top-K pruning exclusively through per-user `DSV4_MOE_CFG_PATH` (`$LOCALAPPDATA\freeLLMcompress\dsv4_moe_cfg.bin` via `freeLLM_dsv4.ps1 -Fast`).
 2. **Repetition penalties and DRY sampling:** Do **not** pass `--dry-sequence-breaker none` — DRY then penalizes repeated chat-template tokens and corrupts output. If enabling DRY, keep default sequence breakers (`--repeat-penalty 1.1 --repeat-last-n 256`).
 3. **Long-prompt prefill timeouts:** At ~15–22 tok/s prefill on 8 cores, a 6,000-token cold prompt takes several minutes before the first token. Raise HTTP client stream idle timeouts above 300 s, or pair `llama-server.exe` with `--slot-save-path` so recurring system/tool prefixes restore in milliseconds.
 4. **One server per port:** Context size and MoE placement are fixed at startup; changing presets requires restarting `llama-server.exe`.
@@ -75,4 +75,4 @@ Net result: on a 12 GB card `DeepSeek-V4 284B` is faster on CPU alone. (For 30B/
 
 ## 7. Summary
 
-All three `v3.2.2` RAM tiers — `Qwen3.8-Flash-Next` (`MaxQ-64GB` `53.99 GiB` & `MaxQ-32GB` `35.71 GiB`), `DeepSeek-V4-Flash 284B` (`MaxQ-v4` `57.99 GiB`, 100% standard `ggml`), and `NVIDIA-Nemotron-3.5-30B-A3B` (`VQ3-64` `13.30 GiB` types `44`/`45`, `MaxQ-16GB` `13.39 GiB` standard `ggml`, and `Fractal-64` `14.36 GiB` type `44`) — compile and run natively on Windows 11 via `windows\build_patched_engine.ps1`, `windows\modchip_dsv4.ps1`, and `windows\modchip_win.ps1`, delivering **8.11 tok/s unpruned `Top-6` decode / 27.55 tok/s `pp512` prefill on Ryzen 9 9950X3D** and **6.35–8.04 tok/s pure decode / 21.3 tok/s prefill up to 1M context on an 8-core Ryzen 7 9800X3D in 64 GB RAM**.
+All three `v3.2.2` RAM tiers — `Qwen3.8-Flash-Next` (`MaxQ-64GB` `53.99 GiB` & `MaxQ-32GB` `35.71 GiB`), `DeepSeek-V4-Flash 284B` (`MaxQ-v4` `57.99 GiB`, 100% standard `ggml`), and `NVIDIA-Nemotron-3.5-30B-A3B` (`VQ3-64` `13.30 GiB` types `44`/`45`, `MaxQ-16GB` `13.39 GiB` standard `ggml`, and `Fractal-64` `14.36 GiB` type `44`) — compile and run natively on Windows 11 via `windows\build_patched_engine.ps1`, `windows\freeLLM_dsv4.ps1`, and `windows\freeLLM_win.ps1`, delivering **8.11 tok/s unpruned `Top-6` decode / 27.55 tok/s `pp512` prefill on Ryzen 9 9950X3D** and **6.35–8.04 tok/s pure decode / 21.3 tok/s prefill up to 1M context on an 8-core Ryzen 7 9800X3D in 64 GB RAM**.

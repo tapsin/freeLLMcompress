@@ -23,8 +23,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 WORKSPACE_DIR="${WORKSPACE_DIR:-}"
-if [[ -z "$WORKSPACE_DIR" && -f "${REPO_ROOT}/.modchip_workspace" ]]; then
-    WORKSPACE_DIR="$(head -n 1 "${REPO_ROOT}/.modchip_workspace" 2>/dev/null | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' || true)"
+if [[ -z "$WORKSPACE_DIR" && -f "${REPO_ROOT}/.freeLLM_workspace" ]]; then
+    WORKSPACE_DIR="$(head -n 1 "${REPO_ROOT}/.freeLLM_workspace" 2>/dev/null | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' || true)"
 fi
 WORKSPACE_DIR="${WORKSPACE_DIR:-${REPO_ROOT}/workspace}"
 
@@ -54,7 +54,7 @@ if [[ -z "${LLAMA_SERVER:-}" ]]; then
         LLAMA_SERVER="${REPO_ROOT}/llama.cpp/build/bin/llama-server"
     else
         LLAMA_SERVER="llama-server"
-        echo "[run-server] WARNING: using 'llama-server' from PATH; FRACTAL_64 (44) / VQ3_64 (45) GGUFs and RouteCrack 2.0 require './modchip setup' (or bash apple-silicon/setup.sh)." >&2
+        echo "[run-server] WARNING: using 'llama-server' from PATH; FRACTAL_64 (44) / VQ3_64 (45) GGUFs and RouteCrack 2.0 require './freeLLM setup' (or bash apple-silicon/setup.sh)." >&2
     fi
 fi
 echo "[run-server] binary=$LLAMA_SERVER" >&2

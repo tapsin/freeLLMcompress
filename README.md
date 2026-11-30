@@ -13,7 +13,7 @@
 [![Submit Benchmark](https://img.shields.io/badge/leaderboard-Submit%20Your%20CPU-2ea043?style=flat-square)](https://github.com/tapsin/freeLLMcompress/issues/new?template=cpu_benchmark_submission.yml)
 [![Sponsor](https://img.shields.io/badge/sponsor-tapsin-ea4aaa?style=flat-square)](https://github.com/sponsors/tapsin)
 
-[**Quickstart (`./modchip setup`)**](#quickstart) · [**3-Tier RAM Matrix**](#the-3-tier-maxq-v322-ram-matrix) · [**`RouteCrack 2.0` & Fidelity Benchmarks**](#empirical-signal-fidelity-and-end-to-end-benchmarks) · [**Engine Architecture (`v3.2.2`)**](#what-is-new-in-freeLLMcompress-v322) · [**Supported Hardware**](#supported-chips-and-processor-specific-optimizations) · [**Leaderboard**](#community-cpu-and-hybrid-leaderboard) · [**FAQ**](FAQ.md)
+[**Quickstart (`./freeLLM setup`)**](#quickstart) · [**3-Tier RAM Matrix**](#the-3-tier-maxq-v322-ram-matrix) · [**`RouteCrack 2.0` & Fidelity Benchmarks**](#empirical-signal-fidelity-and-end-to-end-benchmarks) · [**Engine Architecture (`v3.2.2`)**](#what-is-new-in-freeLLMcompress-v322) · [**Supported Hardware**](#supported-chips-and-processor-specific-optimizations) · [**Leaderboard**](#community-cpu-and-hybrid-leaderboard) · [**FAQ**](FAQ.md)
 
 <table>
 <tr>
@@ -43,7 +43,7 @@ One unified `freeLLMcompress v3.2.2` binary (`GLIBC <= 2.30`, static `libstdc++`
 | **`64 GB` Tier**<br/>*(Flagship Default)* | **[`Qwen3.8-Flash-Next-MaxQ-64GB`](https://huggingface.co/Tapsin/Qwen3.8-Flash-Next-MaxQ-64GB-GGUF)**<br/>*(`--preset qwen38-64gb` · `512/512` unpruned experts + `blk.48` MTP)* | **`53.99 GiB`** (`57,969,748,352 B`)<br/>*(`43.26` Trunk + `10.73` PLE)* | **`48.35 GiB <= 60.0 GiB`**<br/>*(`pgsteal=0`, `Swap=0`, [`JSON`](benchmarks/results/qwen38_64gb_cgroup60g_v311.json))* | **`15.64 ± 0.05 agg / 22.00 W1`** *(cold 60G cg, `n=3`)*<br/>*(`15.34 / 21.38` uncapped H2H)* | **Standard `ggml` (`types <= 42`, `0` ConeCollapse bias)**: pass `--no-repack` on unpatched upstream `llama.cpp`; `freeLLMcompress v3.2.2` recommended for zero-copy 3D MoE `--repack` & `RouteCrack 2.0` |
 | **`64 GB` Tier**<br/>*(`284B` Alternative)* | **[`DeepSeek-V4-Flash-0731-MaxQ-v4`](https://huggingface.co/Tapsin/DeepSeek-V4-Flash-0731-MaxQ-v4-64GB-CPU-GGUF)**<br/>*(`--preset dsv4-maxq` · `284.3B` Total / `13.2B` Active)* | **`57.99 GiB`** (`62,270,037,248 B`)<br/>*(`3` shards, `34L` ConeCollapse)* | **`~60.5 GiB` WS** *(needs `>= 61 GiB` free; `60G` cg OOM-free via ARC reclaim, [`JSON`](benchmarks/results/dsv4_64gb_cgroup60g_v311.json))* | **`45.0–50.5 t/s` `pp`**<br/>**`7.79 agg / 12.31 W1 t/s`** *(uncapped `74G` host)* | **Standard `ggml` tensor types (`0` custom types)** for CPU, Metal, CUDA, Vulkan — **requires `freeLLMcompress v3.1.1+` loader** for `34×` ConeCollapse `ffn_down_exps.bias` |
 | **`32 GB` Tier**<br/>*(Consumer Default)* | **[`Qwen3.8-Flash-Next-MaxQ-32GB`](https://huggingface.co/Tapsin/Qwen3.8-Flash-Next-MaxQ-32GB-GGUF)**<br/>*(`--preset qwen38-32gb` · `42L` ConeCollapse `K=640->512` + `blk.48` MTP)* | **`35.71 GiB`** (`38,341,683,424 B`)<br/>*(`24.98` RAM + `10.73` lazy NVMe PLE)* | **`28.26 GiB <= 28.5 GiB`** *(cold cg, `0.24 GiB` headroom at 32K, `pgsteal=0`, `>10.5 GiB` PLE unfaulted, [`JSON`](benchmarks/results/qwen38_32gb_cgroup28g_v311.json))* | **`14.58 ± 0.32 agg / 15.31 W1`** *(cold 28.5G cg, `n=3`)*<br/>*(`10.00 ± 0.01` `N=1`)* | **Standard `ggml` tensor types (`types <= 42`)** + NVMe `mmap` demand-paged PLE — **requires `freeLLMcompress v3.1.1+` loader** for `42×` ConeCollapse `ffn_down_exps.bias` |
-| **`16 GB` Tier**<br/>*(Two-Track: Universal + Modchip)* | **[`Nemotron-3.5-30B-A3B-MaxQ-16GB`](https://huggingface.co/Tapsin/NVIDIA-Nemotron-3.5-30B-A3B-MaxQ-16GB-GGUF)** *(Universal Std `ggml`)*<br/>**[`Nemotron-3.5-30B-A3B-Fractal-64`](https://huggingface.co/Tapsin/NVIDIA-Nemotron-3.5-30B-A3B-Fractal-64-CPU-GGUF)** *(Modchip Pro, `0` `Q2_0`)*<br/>**[`Nemotron-3.5-30B-A3B-VQ3-64`](https://huggingface.co/Tapsin/NVIDIA-Nemotron-3.5-30B-A3B-VQ3-64-CPU-GGUF)** *(Modchip CPU-Turbo)* | **`13.39 / 14.36 / 13.30 GiB`**<br/>*(`1` file, `256K` Mamba-2+MoE)* | `MaxQ-16GB`: **`~15.0G` `N=1`** (`0.22 GiB` refault) / **`~15.8G` `RC2`** ([`JSON`](benchmarks/results/nemotron_16gb_cgroup15g_v311.json))<br/>`15.4–17.3` (`Fractal-64`) / `14.6–16.04` (`VQ3-64`, `16–24 GB`) | `MaxQ-16GB` (`15G` cg `N=1`): **`22.64 ± 0.03 t/s`** *(RC2 `26.28` ARC-reclaim)*<br/>`Fractal-MXFP4` ref H2H: **`28.20 agg / 42.18 W1 t/s`** | `MaxQ-16GB`: **Standard `ggml <= 42` (`0` custom types, `0` bias)** — unmodified upstream `llama.cpp` (`de32b268c+`) & `Q2_0`-capable runners<br/>`Fractal-64` / `VQ3-64`: **`freeLLMcompress v3.1.1+`** (`types 44/45`) |
+| **`16 GB` Tier**<br/>*(Two-Track: Universal + freeLLM)* | **[`Nemotron-3.5-30B-A3B-MaxQ-16GB`](https://huggingface.co/Tapsin/NVIDIA-Nemotron-3.5-30B-A3B-MaxQ-16GB-GGUF)** *(Universal Std `ggml`)*<br/>**[`Nemotron-3.5-30B-A3B-Fractal-64`](https://huggingface.co/Tapsin/NVIDIA-Nemotron-3.5-30B-A3B-Fractal-64-CPU-GGUF)** *(freeLLM Pro, `0` `Q2_0`)*<br/>**[`Nemotron-3.5-30B-A3B-VQ3-64`](https://huggingface.co/Tapsin/NVIDIA-Nemotron-3.5-30B-A3B-VQ3-64-CPU-GGUF)** *(freeLLM CPU-Turbo)* | **`13.39 / 14.36 / 13.30 GiB`**<br/>*(`1` file, `256K` Mamba-2+MoE)* | `MaxQ-16GB`: **`~15.0G` `N=1`** (`0.22 GiB` refault) / **`~15.8G` `RC2`** ([`JSON`](benchmarks/results/nemotron_16gb_cgroup15g_v311.json))<br/>`15.4–17.3` (`Fractal-64`) / `14.6–16.04` (`VQ3-64`, `16–24 GB`) | `MaxQ-16GB` (`15G` cg `N=1`): **`22.64 ± 0.03 t/s`** *(RC2 `26.28` ARC-reclaim)*<br/>`Fractal-MXFP4` ref H2H: **`28.20 agg / 42.18 W1 t/s`** | `MaxQ-16GB`: **Standard `ggml <= 42` (`0` custom types, `0` bias)** — unmodified upstream `llama.cpp` (`de32b268c+`) & `Q2_0`-capable runners<br/>`Fractal-64` / `VQ3-64`: **`freeLLMcompress v3.1.1+`** (`types 44/45`) |
 | **`16–32 GB` Tier**<br/>*(Looped-MoE Reasoning)* | **[`Inkling-2-Mini Monza-RS v3`](https://huggingface.co/Tapsin/Inkling-2-Mini-Monza-RS-v3-GGUF)**<br/>*(`--preset monza` · `26.07B` / `128` experts · Apache 2.0)* | **`14.34 GiB`** (`15,398,405,888 B`, `1` file) | *Not yet cgroup-certified* (`24 GB` Mac / `32 GB` PC / `16 GB` GPU short ctx) | **`227.43` `pp512` / `13.29` `tg128` t/s**<br/>*(`13.87` `tg128` at `-t 8` `MODCHIP_PIN_CORES=1`; `+144.6% / +27.8%` vs `92.98 / 10.40`, [`JSON`](benchmarks/results/inkling2_monza_v3_fuse_zen5_v321.json))* | **100% standard `ggml`** (`F32`/`Q8_0`/`IQ4_NL`/`MXFP4`) — drop-in on upstream `llama.cpp b12604+`; `freeLLMcompress v3.2.2` adds `+144.6%` prefill / `+27.8%` decode (`+33.4%` at `-t 8` pinned) on Zen 5 |
 
 ---
@@ -55,9 +55,9 @@ One unified `freeLLMcompress v3.2.2` binary (`GLIBC <= 2.30`, static `libstdc++`
 ```bash
 git clone https://github.com/tapsin/freeLLMcompress.git
 cd freeLLMcompress
-./modchip setup                  # Auto-detects 16GB / 32GB / 64GB RAM + CPU ISA, verifies SHA-256, writes start_server.sh
-./modchip setup --preset monza   # Or directly install Inkling-2-Mini Monza-RS v3 (14.34 GiB, Apache 2.0, 100% std ggml)
-./modchip chat                   # Starts background server + SSE Gateway (:8787) and opens live streaming terminal chat
+./freeLLM setup                  # Auto-detects 16GB / 32GB / 64GB RAM + CPU ISA, verifies SHA-256, writes start_server.sh
+./freeLLM setup --preset monza   # Or directly install Inkling-2-Mini Monza-RS v3 (14.34 GiB, Apache 2.0, 100% std ggml)
+./freeLLM chat                   # Starts background server + SSE Gateway (:8787) and opens live streaming terminal chat
 ```
 
 Or bootstrap directly on a clean Linux host without cloning manually:
@@ -68,13 +68,13 @@ curl -sL https://raw.githubusercontent.com/tapsin/freeLLMcompress/main/install.s
 
 ## Share as an OpenAI-Compatible API (TUI)
 
-`./modchip share` turns the running chat engine into a standard OpenAI endpoint. Pick a port, choose this computer only or LAN, and hand out the key:
+`./freeLLM share` turns the running chat engine into a standard OpenAI endpoint. Pick a port, choose this computer only or LAN, and hand out the key:
 
 ```bash
-./modchip share                  # TUI: port, bind address, API key, start/stop
-./modchip share --port 8790      # preselect a port
-./modchip share --status         # one-shot status
-./modchip share --print          # print the OpenAI client config
+./freeLLM share                  # TUI: port, bind address, API key, start/stop
+./freeLLM share --port 8790      # preselect a port
+./freeLLM share --status         # one-shot status
+./freeLLM share --print          # print the OpenAI client config
 ```
 
 Point any OpenAI SDK at `http://127.0.0.1:8790/v1`:
@@ -147,21 +147,22 @@ env RC_TABLES_DIR=/nonexistent "./llama-server-modchip-linux-x86_64-${BIN_ISA}" 
 
 > [!IMPORTANT]
 > **Critical Runtime Best Practices (`v3.2.2`):**
-> - **Non-Convoy Threading (`-t $((N_CORES - 1)) -tb $((N_CORES - 1)) --poll 0 --poll-batch 0`):** Leaving 1 core free for HTTP/OS dispatch and disabling busy-polling eliminates thread-pool barrier convoys (`+25.9%` `pp512`, `+31.3%` `tg128` over oversubscribed `-t N --poll 50`). `./modchip` configures this automatically.
-> - **Vocabulary Isolation (`RC_TABLES_DIR=/nonexistent` on Non-Nemotron Models):** When serving `Qwen3.8` (`248K` vocab) or `DeepSeek-V4` (`129K` vocab) from a working directory containing `./workspace/routecrack` Nemotron tables, always set `RC_TABLES_DIR=/nonexistent` (not merely unset) so `RouteCrack 2.0` runs in clean online session mode. `./modchip` enforces this automatically.
+> - **Non-Convoy Threading (`-t $((N_CORES - 1)) -tb $((N_CORES - 1)) --poll 0 --poll-batch 0`):** Leaving 1 core free for HTTP/OS dispatch and disabling busy-polling eliminates thread-pool barrier convoys (`+25.9%` `pp512`, `+31.3%` `tg128` over oversubscribed `-t N --poll 50`). `./freeLLM` configures this automatically.
+> - **Vocabulary Isolation (`RC_TABLES_DIR=/nonexistent` on Non-Nemotron Models):** When serving `Qwen3.8` (`248K` vocab) or `DeepSeek-V4` (`129K` vocab) from a working directory containing `./workspace/routecrack` Nemotron tables, always set `RC_TABLES_DIR=/nonexistent` (not merely unset) so `RouteCrack 2.0` runs in clean online session mode. `./freeLLM` enforces this automatically.
 > - **Default `--repack` ON (`v3.2.2`) vs. Unpatched Upstream `llama.cpp`:** `freeLLMcompress v3.2.2` fixes upstream `CPU_REPACK` `q8_cache` / `repack.cpp` bugs while preserving zero-copy `mmap` on 3D MoE tensors (`RssAnon = 1.81–1.92 GiB`). Users loading `Qwen3.8` GGUFs on **unpatched upstream `llama.cpp`** should pass `--no-repack` (`-nr`); `--no-repack` is **not** needed on `freeLLMcompress v3.2.2`.
-> - **`MaxQ-32GB` Anti-Repetition Sampling & `<think>` Token Budgets:** At `1.63 bpw`, `MaxQ-32GB` must be run with `temperature=0.6`, `top_p=0.95`, `top_k=20`, `presence_penalty=0.2`–`1.0`, `repeat_penalty=1.05` (`4 / 4 = 100%` loop-free on Blind-4 vs. greedy `temp=0` tail loops without penalties; `./modchip` passes these flags automatically on 32 GB presets). Whenever `enable_thinking=True`, set **`max_tokens >= 16384` on `Qwen3.8`** and **`max_tokens >= 4096` on `Nemotron-3.5`** (whose default Jinja template enables `<think>...</think>` unless `enable_thinking: false` / `--reasoning-budget 0` is passed).
+> - **`MaxQ-32GB` Anti-Repetition Sampling & `<think>` Token Budgets:** At `1.63 bpw`, `MaxQ-32GB` must be run with `temperature=0.6`, `top_p=0.95`, `top_k=20`, `presence_penalty=0.2`–`1.0`, `repeat_penalty=1.05` (`4 / 4 = 100%` loop-free on Blind-4 vs. greedy `temp=0` tail loops without penalties; `./freeLLM` passes these flags automatically on 32 GB presets). Whenever `enable_thinking=True`, set **`max_tokens >= 16384` on `Qwen3.8`** and **`max_tokens >= 4096` on `Nemotron-3.5`** (whose default Jinja template enables `<think>...</think>` unless `enable_thinking: false` / `--reasoning-budget 0` is passed).
 
-| `./modchip` Command | Description |
+| `./freeLLM` Command | Description |
 | :--- | :--- |
-| **`./modchip setup`** | Auto-detects RAM tier (`16 / 32 / 64 GB`) & CPU ISA, installs `v3.2.2` engine + SHA-256 verified GGUF |
-| **`./modchip download-bin [--all-tools]`** | Installs portable `GLIBC_2.30` Linux `x86_64` `-avx512` or `-avx2` `v3.2.2` binaries (`--all-tools` adds `bench`/`perplexity`/`quantize`) |
-| **`./modchip start` / `stop`** | Starts or stops background `llama-server` (`:8789`) + Agentic SSE Gateway (`:8787`) |
-| **`./modchip chat`** | Interactive terminal chat with live `tok/s`, TTFT, and `RouteCrack 2.0` telemetry |
-| **`./modchip web`** | Opens the Dark-Mode Web Chat & Live Telemetry HUD (`http://127.0.0.1:8787`) |
-| **`./modchip bench`** | Runs a 2-stage C++20 + Refactor benchmark and prints a shareable CPU Scorecard |
-| **`./modchip claude`** | Launches Claude Code CLI wired to the local engine with `/dev/shm` Slot-0 warm restore |
-| **`./modchip eval` / `status`** | Runs the 100-point Functional Gate or inspects CPU readiness, `2MB THP`, and `/dev/shm` IPC |
+| **`./freeLLM setup`** | Auto-detects RAM tier (`16 / 32 / 64 GB`) & CPU ISA, installs `v3.2.2` engine + SHA-256 verified GGUF |
+| **`./freeLLM download-bin [--all-tools]`** | Installs portable `GLIBC_2.30` Linux `x86_64` `-avx512` or `-avx2` `v3.2.2` binaries (`--all-tools` adds `bench`/`perplexity`/`quantize`) |
+| **`./freeLLM start` / `stop`** | Starts or stops background `llama-server` (`:8789`) + Agentic SSE Gateway (`:8787`) |
+| **`./freeLLM chat`** | Interactive terminal chat with live `tok/s`, TTFT, and `RouteCrack 2.0` telemetry |
+| **`./freeLLM web`** | Opens the Dark-Mode Web Chat & Live Telemetry HUD (`http://127.0.0.1:8787`) |
+| **`./freeLLM bench`** | Runs a 2-stage C++20 + Refactor benchmark and prints a shareable CPU Scorecard |
+| **`./freeLLM claude`** | Launches Claude Code CLI wired to the local engine with `/dev/shm` Slot-0 warm restore |
+| **`./freeLLM eval` / `status`** | Runs the 100-point Functional Gate or inspects CPU readiness, `2MB THP`, and `/dev/shm` IPC |
+| **`./freeLLM share [--port N]`** | Shares the chat engine as an OpenAI-compatible API; pick port, bind address and key in a TUI |
 
 ---
 
@@ -196,7 +197,7 @@ Evaluated on `40 x 512` blind `wiki-alt.txt` chunks (`0.000000%` 8-gram and 13-g
 </details>
 
 <details>
-<summary><b>Pinned <code>v3.2.2</code> Fleet GGUF, Binary &amp; Patch <code>SHA-256</code> Checksums (`./modchip checksums`)</b></summary>
+<summary><b>Pinned <code>v3.2.2</code> Fleet GGUF, Binary &amp; Patch <code>SHA-256</code> Checksums (`./freeLLM checksums`)</b></summary>
 <br/>
 
 ```text
@@ -338,7 +339,7 @@ curl -sL https://raw.githubusercontent.com/tapsin/freeLLMcompress/main/scripts/c
 
 ## Community CPU and Hybrid Leaderboard
 
-Run **`./modchip bench`** (or **`windows\BENCHMARK_PC.bat`** on Windows) and **[Submit Your Scorecard (GitHub Issue)](https://github.com/tapsin/freeLLMcompress/issues/new?template=cpu_benchmark_submission.yml)**:
+Run **`./freeLLM bench`** (or **`windows\BENCHMARK_PC.bat`** on Windows) and **[Submit Your Scorecard (GitHub Issue)](https://github.com/tapsin/freeLLMcompress/issues/new?template=cpu_benchmark_submission.yml)**:
 
 | Hardware Platform (`CPU / SoC / Hybrid`) | Cores / Cache | Memory | Prefill (`tok/s`) | Decode — Prose / C++20 | Decode — Speculative / Burst | Config & Contributor |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -379,7 +380,7 @@ Run **`./modchip bench`** (or **`windows\BENCHMARK_PC.bat`** on Windows) and **[
 
 ```text
 freeLLMcompress/
-├── modchip                                    # Unified CLI (setup | download-bin [--all-tools] | start | chat | bench | eval | web | claude | stop)
+├── freeLLM                                    # Unified CLI (setup | download-bin [--all-tools] | start | chat | bench | eval | web | claude | stop)
 ├── install.sh                                 # Zero-to-Running 3-Tier Installer (16 GB / 32 GB / 64 GB, pinned HF SHAs)
 ├── release_manifest.json                      # Canonical Single Source of Truth (version, ABI 41..45, SHA-256s, benchmarks)
 ├── README.md / ARCHITECTURE.md / FAQ.md       # Overview, Systems Architecture & Engineering FAQ

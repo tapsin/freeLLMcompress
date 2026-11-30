@@ -142,7 +142,7 @@ def share_running(cfg: dict) -> bool:
     pid = read_pid()
     if pid_alive(pid) and port_open(cfg["host"], int(cfg["port"])):
         return True
-    # A gateway may have been started by ./modchip start on the same port.
+    # A gateway may have been started by ./freeLLM start on the same port.
     return port_open(cfg["host"], int(cfg["port"]))
 
 

@@ -33,7 +33,7 @@ import urllib.request
 
 def post_chat(url: str, prompt: str, max_tokens: int = 1024) -> dict:
     payload = {
-        "model": "modchip-local",
+        "model": "freeLLM-local",
         "messages": [{"role": "user", "content": prompt}],
         "stream": False,
         "temperature": 0.0,

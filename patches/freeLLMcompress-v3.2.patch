@@ -9901,7 +9901,7 @@ index 594da26..29b5b58 100644
 +void ggml_vec_dot_iq4_nl_q8_0_1x2(int n, float * GGML_RESTRICT s, const void * GGML_RESTRICT vx, const void * const * GGML_RESTRICT vy) { ggml_vec_dot_iq4_nl_q8_0_1xK_avx512(n, s, vx, vy, 2); }
 +
 +// =============================================================================
-+// Modchip 16-Row On-the-Fly A-Packed + {1to16} Broadcast-B ILP-8 VNNI Panel GEMM
++// freeLLM 16-Row On-the-Fly A-Packed + {1to16} Broadcast-B ILP-8 VNNI Panel GEMM
 +// - Processes 16 output rows per ZMM lane with zero horizontal reductions, zero
 +//   register spills, zero AVX-512DQ instructions, and 38 KB total stack footprint.
 +// - K-blocked (KB=12 blocks = 384 elements) & N-blocked (JB=64 columns): both
@@ -16009,7 +16009,7 @@ index 0000000..5ed8341
 +#pragma once
 +
 +// =============================================================================
-+// Modchip Inkling-2 Bounded-Error AVX-512 Graph Fusion (`llama-inkling2-fused.h`)
++// freeLLM Inkling-2 Bounded-Error AVX-512 Graph Fusion (`llama-inkling2-fused.h`)
 +// Eliminates ~4,300+ cross-CCD threadpool barriers & intermediate DRAM passes
 +// per token on Inkling-2-Mini (48 logical layers), bounded-error (<1 ULP) &
 +// empirically parity-verified:

@@ -94,12 +94,12 @@ To measure quantization and abliteration fidelity directly against the uncompres
 ./install.sh --preset nemotron-fractal     # 14.36 GiB Fractal-64 (type 44, AVX2 / Apple Metal)
 
 # 2. Launch interactive streaming chat or run the 100-Point Quality & Tool-Calling Gate
-./modchip chat
-./modchip eval
+./freeLLM chat
+./freeLLM eval
 
 # 3. Install llama-quantize + companion tools (--all-tools) for custom standard-ggml quantization
-./modchip download-bin --all-tools
-./modchip quantize /path/to/bf16.gguf /path/to/out-q4_0.gguf Q4_0
+./freeLLM download-bin --all-tools
+./freeLLM quantize /path/to/bf16.gguf /path/to/out-q4_0.gguf Q4_0
 ```
 
 ### Trunk-only quantization (official Q4_0 experts kept)

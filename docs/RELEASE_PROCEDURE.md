@@ -19,13 +19,13 @@
 2. Archive superseded patches under `patches/archive/` (never leave two top-level `freeLLMcompress-v*.patch` files ambiguous).
 3. Verify byte-for-byte identity between `speculative/cpp/{rc_arbiter_l1.h,rc_predictor.h,rc_routecrack2.h,rc_stockfish.h,rc_trie_v2.h}` and their corresponding `common/rc_*.h` copies inside `patches/freeLLMcompress-vX.Y.patch`.
 4. Verify [`scripts/gguf_tensor_type.py`](../scripts/gguf_tensor_type.py) `GGML_TYPES` matches `ggml/include/ggml.h` inside the patch for **every** enum ID (`0..45+`).
-5. Compute and record `sha256sum patches/freeLLMcompress-vX.Y.patch` in `release_manifest.json`, `README.md`, `RELEASE_NOTES.md`, and `./modchip` (`cmd_checksums`).
+5. Compute and record `sha256sum patches/freeLLMcompress-vX.Y.patch` in `release_manifest.json`, `README.md`, `RELEASE_NOTES.md`, and `./freeLLM` (`cmd_checksums`).
 
 ---
 
 ## Gate 2 — Build, Test & Sanitizer Matrix
 1. **Shell & Python static validation:**
-   - `bash -n` on every `.sh` file + `install.sh` + `modchip`.
+   - `bash -n` on every `.sh` file + `install.sh` + `freeLLM`.
    - `python3` AST compilation on every tracked `.py` file.
 2. **Unit tests:**
    - `python3 -m unittest discover -s gateway -p "test_*.py" -v`
@@ -36,7 +36,7 @@
    - Portable Scalar: `g++ -std=c++17 -O2 -Wall -Wextra -Werror -mno-avx512f -mno-avx2 -fsanitize=address,undefined -Ispeculative/cpp speculative/cpp/test_routecrack2.cpp -o /tmp/test_rc2_scalar && /tmp/test_rc2_scalar`
    - Verify 100% IEEE-754 bit-identity across all ISAs on adversarial `NaN`/`±Inf` features (and `<= 1e-6` cross-ISA parity on general dense finite feature vectors) and `sizeof(RC2L1ArbiterWeights) == 832`.
 4. **Multi-ISA binary verification:**
-   - Verify `avx512` binary selection requires `avx512f + avx512_vbmi + avx512_vnni` across `install.sh`, `modchip`, `scripts/check_cpu_readiness.py`, and `README.md`.
+   - Verify `avx512` binary selection requires `avx512f + avx512_vbmi + avx512_vnni` across `install.sh`, `freeLLM`, `scripts/check_cpu_readiness.py`, and `README.md`.
    - Verify `avx2` portable binaries contain zero AVX-512 (`zmm`) instructions.
    - Verify `-DLLAMA_BUILD_NUMBER=<build_number>` is set in `scripts/build_zen5_llama.sh`, `fedora/nemotron.sh`, and `apple-silicon/build-dsv4-engine.sh`.
 
@@ -54,7 +54,7 @@ Update **every** surface in the Mandatory Sync Matrix before running Gate 4:
 | `paper/` (`main.tex` -> `freeLLMcompress-paper.pdf` -> `arxiv-submission.tar.gz`) | Bump version string, include new algorithms/results, verify `>= 1` vector PDF figure, verify `\clearpage` before `\begin{thebibliography}` (no post-References floating tables), rebuild `freeLLMcompress-paper.pdf`, rebuild `arxiv-submission.tar.gz` from exact `main.tex` + `figures/*.pdf` |
 | `benchmarks/` | Update Quality Gate Markdown linked by `README.md`; verify every `results/*_vXY.json` has non-null `model_label` & sanitized `model_path` |
 | `docs/*` (`DEEPSEEK_V4_*`, `NEMOTRON_*`, `HARDWARE_*`, `WINDOWS_PORT.md`) | Sync ABI IDs (`44`/`45`), default speculator, valid CLI commands, remove deleted script/patch references |
-| `install.sh`, `modchip`, `scripts/freeLLMcompress.py`, `scripts/check_cpu_readiness.py`, `scripts/chat.py`, `scripts/build_trunk_quant.sh` | Default tag/commit/build number, preset labels & Heretic/MaxQ metrics, universal SHA-256 verification on ALL presets, `--poll 0 --poll-batch 0`, `THP=madvise`, `modchip checksums` parity |
+| `install.sh`, `freeLLM`, `scripts/freeLLMcompress.py`, `scripts/check_cpu_readiness.py`, `scripts/chat.py`, `scripts/build_trunk_quant.sh` | Default tag/commit/build number, preset labels & Heretic/MaxQ metrics, universal SHA-256 verification on ALL presets, `--poll 0 --poll-batch 0`, `THP=madvise`, `freeLLM checksums` parity |
 | `windows/*`, `apple-silicon/*`, `fedora/*`, `systemd/*` | Consistent English banners, matching `--spec-type`, `-ub`, `-ctk/-ctv`, `--poll 0 --poll-batch 0`, build number, non-hardcoded paths |
 | `gateway/*`, `kv_cache/*`, `speculative/ROUTECRACK_TECHNIQUES.md` | Dynamic active model detection, per-UID `0600` `O_NOFOLLOW` `/dev/shm` paths, valid source symbol/line references |
 | `.github/ISSUE_TEMPLATE/*` | Single canonical `cpu_benchmark_submission.yml` listing all active `vX.Y.Z` presets + `bug_report.yml` (no legacy duplicate benchmark forms) |
@@ -79,7 +79,7 @@ python3 scripts/preflight_release_check.py --strict --run-cpp-tests
    - **Primary:** GitHub Release draft `vX.Y.Z` (`https://github.com/tapsin/freeLLMcompress/releases/download/vX.Y.Z`)
    - **Fallback:** HuggingFace binary mirror (`https://huggingface.co/Tapsin/Qwen3.8-Flash-Next-MaxQ-64GB-GGUF/resolve/main`)
    - Upload release bundle tarballs (e.g. `freeLLMcompress-vX.Y.Z-linux-x86_64.tar.gz`) to GitHub Release `vX.Y.Z` and record under `github_only_artifacts` in `release_manifest.json`.
-2. Update `release_manifest.json`, `README.md`, `RELEASE_NOTES.md`, `install.sh`, and `modchip` with exact final SHA-256s.
+2. Update `release_manifest.json`, `README.md`, `RELEASE_NOTES.md`, `install.sh`, and `freeLLM` with exact final SHA-256s.
 3. Run remote dual-mirror verification:
    ```bash
    python3 scripts/preflight_release_check.py --strict --verify-remote
@@ -90,8 +90,8 @@ python3 scripts/preflight_release_check.py --strict --run-cpp-tests
 
 ## Gate 6 — Clean-Room Smoke Test, Tag & Sign-Off
 1. Clean-room Linux verification (fresh temporary workspace):
-   - `./modchip download-bin --all-tools` -> SHA-256 verification passes for all downloaded tools
-   - `./modchip checksums` -> matches `release_manifest.json`
+   - `./freeLLM download-bin --all-tools` -> SHA-256 verification passes for all downloaded tools
+   - `./freeLLM checksums` -> matches `release_manifest.json`
    - `python3 scripts/check_cpu_readiness.py --no-bench` -> clean exit, accurate ISA (`avx512f + avx512_vbmi + avx512_vnni`) & preset tiers
    - `python3 scripts/freeLLMcompress.py --model /path/to/model.gguf --print-cmd` -> emits expected `--spec-type`, `-ub`, `--poll 0 --poll-batch 0`
 2. Merge PR after GitHub Actions [`preflight.yml`](../.github/workflows/preflight.yml) is green.

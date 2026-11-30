@@ -1,5 +1,5 @@
 ﻿# Builds the desktop preset tree for freeLLMcompress v3.2.2:
-#   Desktop\Modchip Presets\<ctx>\fast|exact.lnk
+#   Desktop\freeLLM Presets\<ctx>\fast|exact.lnk
 # Re-run any time: powershell -ExecutionPolicy Bypass -File windows\make_shortcuts.ps1
 
 $ErrorActionPreference = "Stop"
@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $PresetDir = Join-Path $ScriptDir "presets"
 $Desktop   = [Environment]::GetFolderPath("Desktop")
-$Root      = Join-Path $Desktop "Modchip Presets"
+$Root      = Join-Path $Desktop "freeLLM Presets"
 $ServerExe = Join-Path $ScriptDir "bin-modchip\llama-server.exe"
 
 New-Item -ItemType Directory -Path $PresetDir -Force | Out-Null
@@ -25,7 +25,7 @@ cd /d "%~dp0.."
 taskkill /IM llama-server.exe /F >nul 2>&1
 ping -n 3 127.0.0.1 >nul
 
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\modchip_dsv4.ps1" -Ctx $ctx $extra
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\freeLLM_dsv4.ps1" -Ctx $ctx $extra
 if errorlevel 1 (
     echo.
     echo [!] Server exited with code %errorlevel% - see the log above.

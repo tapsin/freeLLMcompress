@@ -96,7 +96,7 @@ $$\mathbf{y}_{\text{FFN}}(\mathbf{x}) = \mathbf{e}_{\text{shared}}(\mathbf{x}) +
 
 ```bash
 # Linux / macOS: write 32-byte struct to $DSV4_MOE_CFG_PATH (takes 0.001 ms, no server restart)
-CFG="${DSV4_MOE_CFG_PATH:-${XDG_RUNTIME_DIR:-./workspace/run}/modchip-$(id -u)/dsv4_moe_cfg.bin}"
+CFG="${DSV4_MOE_CFG_PATH:-${XDG_RUNTIME_DIR:-./workspace/run}/freeLLM-$(id -u)/dsv4_moe_cfg.bin}"
 python3 -c 'import struct,sys; open(sys.argv[1],"r+b").write(struct.pack("<8i", 5, 5, 0, 3, 43, 1, 0, 0))'   "$CFG" # Top-5 L2 (9.87 tok/s, +0.42% PPL)
 python3 -c 'import struct,sys; open(sys.argv[1],"r+b").write(struct.pack("<8i", 5, 5, 0, 3, 43, 1, 80, 80))' "$CFG" # Top-5 L2 + Gate-First SwiGLU 80/128 (10.15 tok/s)
 python3 -c 'import struct,sys; open(sys.argv[1],"r+b").write(struct.pack("<8i", 4, 4, 0, 3, 43, 1, 80, 80))' "$CFG" # Top-4 L2 + Gate-First SwiGLU 80/128 (10.51 tok/s)
@@ -104,8 +104,8 @@ python3 -c 'import struct,sys; open(sys.argv[1],"r+b").write(struct.pack("<8i", 
 ```
 
 ```powershell
-# Windows PowerShell: launch via modchip_dsv4.ps1 -Fast (Top-4 L2) or update $LOCALAPPDATA\freeLLMcompress\dsv4_moe_cfg.bin ($env:DSV4_MOE_CFG_PATH) in-place
-powershell -ExecutionPolicy Bypass -File windows\modchip_dsv4.ps1 -Fast
+# Windows PowerShell: launch via freeLLM_dsv4.ps1 -Fast (Top-4 L2) or update $LOCALAPPDATA\freeLLMcompress\dsv4_moe_cfg.bin ($env:DSV4_MOE_CFG_PATH) in-place
+powershell -ExecutionPolicy Bypass -File windows\freeLLM_dsv4.ps1 -Fast
 ```
 
 ---

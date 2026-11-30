@@ -57,7 +57,7 @@ def _detect_workspace_dir() -> str:
     if env_ws:
         return env_ws
     repo_root = os.path.dirname(_SCRIPTS_DIR)
-    ws_marker = os.path.join(repo_root, ".modchip_workspace")
+    ws_marker = os.path.join(repo_root, ".freeLLM_workspace")
     if os.path.isfile(ws_marker):
         try:
             with open(ws_marker, "r", encoding="utf-8") as f:
@@ -560,7 +560,7 @@ class HackItem:
 
 
 @dataclass
-class ModchipProfile:
+class freeLLMProfile:
     hw: HardwareInfo
     model: GGUFModelInfo
     l3_window: int
@@ -808,7 +808,7 @@ def _build_hacks_list(
     ]
 
 
-def refresh_profile_hacks(prof: ModchipProfile) -> None:
+def refresh_profile_hacks(prof: freeLLMProfile) -> None:
     prof.hacks = _build_hacks_list(
         hw=prof.hw,
         model=prof.model,
@@ -824,7 +824,7 @@ def refresh_profile_hacks(prof: ModchipProfile) -> None:
     )
 
 
-def compute_modchip_profile(hw: HardwareInfo, model: GGUFModelInfo, swa_override: int = 0) -> ModchipProfile:
+def compute_modchip_profile(hw: HardwareInfo, model: GGUFModelInfo, swa_override: int = 0) -> freeLLMProfile:
     # 1. Dynamic L3 KV Window sizing: target 25% of L3 cache capacity
     kv_bpt = max(model.kv_bytes_per_tok_q8q4, 256)
     l3_budget_bytes = int(hw.total_l3_bytes * 0.25)
@@ -904,7 +904,7 @@ def compute_modchip_profile(hw: HardwareInfo, model: GGUFModelInfo, swa_override
         use_eakv=use_eakv,
     )
 
-    return ModchipProfile(
+    return freeLLMProfile(
         hw=hw,
         model=model,
         l3_window=l3_window,
@@ -924,7 +924,7 @@ def compute_modchip_profile(hw: HardwareInfo, model: GGUFModelInfo, swa_override
 
 
 def read_modchip_shm(shm_path: str = SHM_PATH) -> Optional[Dict[str, int]]:
-    """Reads an existing live Modchip SHM block owned by the current user, if present."""
+    """Reads an existing live freeLLM SHM block owned by the current user, if present."""
     uid = _EUID
     fmt = "<IIiiiiiiiiii"
     expected_sz = struct.calcsize(fmt)
@@ -972,7 +972,7 @@ def read_modchip_shm(shm_path: str = SHM_PATH) -> Optional[Dict[str, int]]:
     return None
 
 
-def sync_profile_from_live_shm(prof: ModchipProfile, live: Dict[str, Any], swa_override: int = 0) -> None:
+def sync_profile_from_live_shm(prof: freeLLMProfile, live: Dict[str, Any], swa_override: int = 0) -> None:
     """Syncs live SHM fields into `prof` unless explicitly overridden in the current shell environment."""
     if not os.environ.get("LLAMA_KV_L3_WINDOW", "").strip():
         prof.l3_window = int(live["l3_window"])
@@ -991,9 +991,9 @@ def sync_profile_from_live_shm(prof: ModchipProfile, live: Dict[str, Any], swa_o
     refresh_profile_hacks(prof)
 
 
-def write_modchip_shm(prof: ModchipProfile, shm_path: str = SHM_PATH) -> List[str]:
+def write_modchip_shm(prof: freeLLMProfile, shm_path: str = SHM_PATH) -> List[str]:
     """
-    Packs the live-tunable Modchip parameters (mode 0600) into XDG_RUNTIME_DIR and /dev/shm.
+    Packs the live-tunable freeLLM parameters (mode 0600) into XDG_RUNTIME_DIR and /dev/shm.
     Writes in-place (`pwrite` on the existing regular file inode) so a running `llama-server`
     holding `mmap(MAP_SHARED)` sees live TUI updates immediately without inode replacement.
     Returns list of paths successfully written.
@@ -1086,7 +1086,7 @@ def _has_large_shm() -> bool:
 
 
 def build_launch_command(
-    prof: ModchipProfile,
+    prof: freeLLMProfile,
     server_bin: Optional[str] = None,
     port: int = 8789,
 ) -> str:
@@ -1205,7 +1205,7 @@ BADGE_MAP = {
 }
 
 
-def print_profile_report(prof: ModchipProfile) -> None:
+def print_profile_report(prof: freeLLMProfile) -> None:
     m = prof.model
     hw = prof.hw
     print("┌" + "─" * 98 + "┐")
@@ -1224,7 +1224,7 @@ def print_profile_report(prof: ModchipProfile) -> None:
     print("└" + "─" * 98 + "┘")
 
 
-def print_multi_model_audit(profiles: List[ModchipProfile]) -> None:
+def print_multi_model_audit(profiles: List[freeLLMProfile]) -> None:
     print("\n" + "=" * 116)
     print(" MULTI-MODEL FREELLMCOMPRESS COMPATIBILITY MATRIX (LIVE GGUF + HARDWARE AUDIT)")
     print("=" * 116)
@@ -1363,7 +1363,7 @@ def _parse_llama_bench_output(output: str) -> Tuple[Optional[float], Optional[fl
     return pp_tps, tg_tps
 
 
-def run_ab_benchmark(prof: ModchipProfile, bench_bin: Optional[str] = None) -> int:
+def run_ab_benchmark(prof: freeLLMProfile, bench_bin: Optional[str] = None) -> int:
     resolved_bench = _detect_bench_bin(bench_bin)
     if not resolved_bench:
         print(
@@ -1409,7 +1409,7 @@ def run_ab_benchmark(prof: ModchipProfile, bench_bin: Optional[str] = None) -> i
     res_a = subprocess.run(base_cmd, env=base_env, capture_output=True, text=True)
     pp_a, tg_a = _parse_llama_bench_output(res_a.stdout + "\n" + res_a.stderr)
 
-    # 2. Modchip Profile
+    # 2. freeLLM Profile
     write_modchip_shm(prof)
     mod_env = os.environ.copy()
     if m.arch != "nemotron_h_moe":
@@ -1463,7 +1463,7 @@ def run_ab_benchmark(prof: ModchipProfile, bench_bin: Optional[str] = None) -> i
     return 0
 
 
-def run_tui(prof: ModchipProfile, port: int = 8789) -> None:
+def run_tui(prof: freeLLMProfile, port: int = 8789) -> None:
     kv_bpt = max(prof.model.kv_bytes_per_tok_q8q4, 256)
     l3_budget_bytes = int(prof.hw.total_l3_bytes * 0.25)
     raw_l3_tokens = l3_budget_bytes // kv_bpt
@@ -1600,7 +1600,7 @@ def main() -> int:
     if args.apply_shm:
         written_shm = write_modchip_shm(prof)
         if not written_shm:
-            print("[ERROR] Failed to write Modchip SHM block to any runtime directory.", file=sys.stderr)
+            print("[ERROR] Failed to write freeLLM SHM block to any runtime directory.", file=sys.stderr)
             return 1
 
     if args.tui:
@@ -1615,7 +1615,7 @@ def main() -> int:
         print(json.dumps({
             "hardware": hw.__dict__,
             "model": info.__dict__,
-            "modchip": {
+            "freeLLM": {
                 "l3_window": prof.l3_window,
                 "attn_window": prof.attn_window,
                 "attn_sinks": prof.attn_sinks,

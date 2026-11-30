@@ -200,7 +200,7 @@ if ($hw.RamFreeGB -lt $needFree) {
 $cfgPath = Set-MoeConfig -TopK $MoeTopK -MinW $MoeMinW
 if ($cfgPath) { $env:DSV4_MOE_CFG_PATH = $cfgPath }
 
-# Modchip env knobs consumed by the patched engine.
+# freeLLM env knobs consumed by the patched engine.
 # NOTE: DSV4_MOE_TOPK / LLAMA_MOE_TOP_K must NOT be exported: during model load the patch
 # derives the ffn_gate_tid2eid tensor shape from that value, and this GGUF is built for Top-K 6.
 # Any other value aborts the load ("expected 4, 129280, got 6, 129280"). Top-K pruning is applied

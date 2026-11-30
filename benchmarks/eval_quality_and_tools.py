@@ -187,7 +187,7 @@ def _resolve_model_name(base_url: str, explicit: str = "") -> str:
                     return _ACTIVE_MODEL_NAME
     except Exception:
         pass
-    _ACTIVE_MODEL_NAME = "modchip-local"
+    _ACTIVE_MODEL_NAME = "freeLLM-local"
     return _ACTIVE_MODEL_NAME
 
 

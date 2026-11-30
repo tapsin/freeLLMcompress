@@ -4,7 +4,7 @@
 - **Target Flagship Fleet:**
   - **64 GB & 32 GB Tiers — `Qwen3.8-Flash-Next`** (`176.5B` total / `5B` active, `48` blocks: `36` Gated DeltaNet + `12` GQA + `512` routed experts + `320M`-row PLE + `blk.48` NextN MTP)
   - **64 GB Tier (`284B`) — `DeepSeek-V4-Flash-0731-MaxQ-v4`** (`284.33B` total / `13.17B` active, `43` MLA + `256+1s` MoE layers, unpruned `Top-6`, 100% donor-free standard `ggml` tensor types; requires `freeLLMcompress v3.1.1+` loader for `ConeCollapse` `ffn_down_exps.bias`)
-  - **16 GB Tier — `NVIDIA-Nemotron-3.5-Lightning-30B-A3B`** (`30.2B` total / `3.0B` active, `52` blocks: `23` Mamba-2 SSM + `23` Sparse MoE + `6` GQA Attention, unpruned `Top-6`; `VQ3-64` CPU-Turbo, `Fractal-64` Modchip Pro & `MaxQ-16GB` 100% unmodified-upstream `ggml`)
+  - **16 GB Tier — `NVIDIA-Nemotron-3.5-Lightning-30B-A3B`** (`30.2B` total / `3.0B` active, `52` blocks: `23` Mamba-2 SSM + `23` Sparse MoE + `6` GQA Attention, unpruned `Top-6`; `VQ3-64` CPU-Turbo, `Fractal-64` freeLLM Pro & `MaxQ-16GB` 100% unmodified-upstream `ggml`)
 - **Reference Testbed:** AMD Ryzen 9 9955HX (`16` Zen 5 cores, `64 MB` dual-CCD L3 cache, `74.0 GiB` Linux container RAM, DDR5-5600, Transparent HugePages `madvise`, `-t 15 -tb 15 --poll 0 --poll-batch 0`, `0 GPU`), with explicit Linux Cgroup v2 `MemorySwapMax=0` capacity enforcement (`60 GiB` for 64 GB tier, `28.5 GiB` for 32 GB tier, `15.0 GiB` for `MaxQ-16GB`).
 - **Evaluation Suites:**
   1. **Blind `wiki-alt.txt` Perplexity & Logit KLD (`0.000000%` 8/13-gram calibration overlap):** `40 × 512` blind chunks on `Qwen3.8-Flash-Next` (vs. donor-free `BF16` reference `2.7766 ± 0.0549`) and `Nemotron-30B` (vs. `16.07 GiB` `MXFP4` reference `6.5962 ± 0.1729`); full `51`-chunk (`143,565` tokens) and strictly unseen `49`-chunk (`3..51`, `137,935` tokens) `AtomicChat/dsv4-eval-artifacts` `ref5632.kld` evaluation on `DeepSeek-V4 284B`.
@@ -23,8 +23,8 @@
 | `41` | `GGML_TYPE_Q1_0` *(Upstream)* | `1.250` | `10.0 B` | *RaBitQ PLE* | — | AVX-512 / AVX2 / Metal / CUDA |
 | `42` | `GGML_TYPE_Q2_0` *(Upstream)* | `2.250` | `18.0 B` | *Signed-scale* | — | AVX-512 / AVX2 / Metal / CUDA |
 | `43` | `GGML_TYPE_F8_E4M3` *(Upstream)* | `8.000` | `64.0 B` | *FP8 E4M3* | — | Upstream intact |
-| **`44`** | **`GGML_TYPE_FRACTAL_64`** *(Modchip)* | **`3.750`** | **`30.0 B`** | **`17.75 dB`** (`+1.45 dB` vs `Q3_K`) | **`99.15%`** | AVX-512 / AVX2 / NEON / **Apple Metal** |
-| **`45`** | **`GGML_TYPE_VQ3_64`** *(Modchip)* | **`3.000`** | **`24.0 B`** | **`13.57 dB`** (`+3.42 dB` vs `Q2_K`) | **`97.78%`** | AVX-512 VBMI (`VPERMI2B`) / AVX2 / NEON / Scalar |
+| **`44`** | **`GGML_TYPE_FRACTAL_64`** *(freeLLM)* | **`3.750`** | **`30.0 B`** | **`17.75 dB`** (`+1.45 dB` vs `Q3_K`) | **`99.15%`** | AVX-512 / AVX2 / NEON / **Apple Metal** |
+| **`45`** | **`GGML_TYPE_VQ3_64`** *(freeLLM)* | **`3.000`** | **`24.0 B`** | **`13.57 dB`** (`+3.42 dB` vs `Q2_K`) | **`97.78%`** | AVX-512 VBMI (`VPERMI2B`) / AVX2 / NEON / Scalar |
 
 *(BF16 reconstruction fidelity measured on `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.gguf` `blk.1.ffn_up_exps.weight`, $N = 4,194,304$ weights; Standard `Q4_0`: `21.09 dB` / `99.61%`, `Q3_K`: `16.30 dB` / `98.84%`, `Q2_K`: `10.15 dB` / `95.37%`.)*
 
@@ -43,7 +43,7 @@ Evaluated on `40 × 512` blind `wiki-alt.txt` chunks (`0.000000%` 8-gram and 13-
 | **`MaxQ-32GB-Abliterated`** *(`v3.0-r2` Heretic-2)* | **`38,341,683,424 B`** (`35.71 GiB`) | **`24.98 + 10.73`** (`32` edited + MTP) | **Yes (`blk.48`)** | *`0.0818` KLD vs. base (`0/100` refusals)* | *(`1,095 / 1,127` bit-identical)* | — | — | **`28.40 GiB <= 28.5 GiB`** |
 
 - **`MaxQ-64GB` vs. Competitor (`~54 GiB` Class):** Compressing the `320M`-row PLE table from `26.82 GiB` (`IQ4_NL`) to `10.73 GiB` (`PCA-Wiener D=256 + RaBitQ Q1_0`) reinvests `+16.09 GiB` into `512/512` unpruned experts, `FP64 Woodbury DualGram Q2_0`, and built-in `blk.48` MTP — yielding **`-1.6591` PPL**, **`-46.6%` Mean KLD**, **`-64.3%` Median KLD**, and **`+8.93 pp` Top-1 agreement** vs. `ISTA-DASLab GSQ-RCO-Coder-IQ1_M` (note: a coder-tuned `256/512`-pruned checkpoint evaluated on general Wikipedia `wiki-alt.txt`) while `0.41 GiB` smaller.
-- **`MaxQ-32GB` Cold-Cache Cgroup v2 Certification:** Passes cold-cache Linux Cgroup v2 (`drop_caches=3`, `Cached=0.3 GiB`, `memory.max = 28.5 GiB`, `MemorySwapMax = 0`, `oom_kill = 0`, `n = 3` cold restarts in [`results/qwen38_32gb_cgroup28g_v311.json`](results/qwen38_32gb_cgroup28g_v311.json)) at **`28.08 GiB VmHWM` / `28.26 GiB` cgroup peak** (`26.11` / `26.79 GiB` `N=1`, `pgsteal = 0`, `cg.file = 25.14 GiB` out of `35.71 GiB` on disk — proving **`> 10.5 GiB` PLE stays lazily unfaulted**; `14.58 ± 0.32 tok/s` `RouteCrack 2.0` vs `10.00 ± 0.01` `N=1`; `26.91–27.44 GiB` in shorter-context gate; `0 / 18` third-party HF `Qwen3.8` GGUFs fit under `28.5 GiB`). Note that `MaxQ-32GB` applies 42-layer `ConeCollapse` width pruning (`K=640->512` with `ffn_down_exps.bias`, requiring `freeLLMcompress v3.1.1+`) and trades quality (`5.8120` PPL, `1.0069` KLD vs. `3.4325` / `0.4971` on 64 GB) to fit 32 GB RAM. At `1.63 bpw`, run with `--temp 0.6 --top-p 0.95 --top-k 20 --presence-penalty 0.2 --repeat-penalty 1.05` (automated by `./modchip`) for loop-free generation.
+- **`MaxQ-32GB` Cold-Cache Cgroup v2 Certification:** Passes cold-cache Linux Cgroup v2 (`drop_caches=3`, `Cached=0.3 GiB`, `memory.max = 28.5 GiB`, `MemorySwapMax = 0`, `oom_kill = 0`, `n = 3` cold restarts in [`results/qwen38_32gb_cgroup28g_v311.json`](results/qwen38_32gb_cgroup28g_v311.json)) at **`28.08 GiB VmHWM` / `28.26 GiB` cgroup peak** (`26.11` / `26.79 GiB` `N=1`, `pgsteal = 0`, `cg.file = 25.14 GiB` out of `35.71 GiB` on disk — proving **`> 10.5 GiB` PLE stays lazily unfaulted**; `14.58 ± 0.32 tok/s` `RouteCrack 2.0` vs `10.00 ± 0.01` `N=1`; `26.91–27.44 GiB` in shorter-context gate; `0 / 18` third-party HF `Qwen3.8` GGUFs fit under `28.5 GiB`). Note that `MaxQ-32GB` applies 42-layer `ConeCollapse` width pruning (`K=640->512` with `ffn_down_exps.bias`, requiring `freeLLMcompress v3.1.1+`) and trades quality (`5.8120` PPL, `1.0069` KLD vs. `3.4325` / `0.4971` on 64 GB) to fit 32 GB RAM. At `1.63 bpw`, run with `--temp 0.6 --top-p 0.95 --top-k 20 --presence-penalty 0.2 --repeat-penalty 1.05` (automated by `./freeLLM`) for loop-free generation.
 - **`--repack` Equivalence Gate:** `batch = 1` `--repack` vs. `--no-repack` yields **`KLD = 0.00000 ± 0.00000`** with `RssAnon` reduced `5.4×` (`9.81 GiB -> 1.81 GiB`) via zero-copy 3D MoE `mmap` preservation.
 
 ---
@@ -115,7 +115,7 @@ BUILD_TESTS=1 ./scripts/build_zen5_llama.sh ./workspace/llama.cpp
 ./workspace/llama.cpp/build/bin/test-backend-ops test -b CPU
 
 # 2. Or download all prebuilt v3.2.2 Linux x86_64 binaries (including llama-perplexity & llama-bench)
-./modchip download-bin --all-tools
+./freeLLM download-bin --all-tools
 
 # 3. Download & SHA-256 verify any 3-Tier checkpoint from Hugging Face
 ./install.sh --preset qwen38-64gb --yes

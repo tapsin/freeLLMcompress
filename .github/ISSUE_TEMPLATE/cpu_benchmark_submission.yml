@@ -1,4 +1,4 @@
-name: "📊 Submit CPU Benchmark (./modchip bench / check_cpu_readiness.py)"
+name: "📊 Submit CPU Benchmark (./freeLLM bench / check_cpu_readiness.py)"
 description: "Share your CPU or Hybrid GPU+CPU scorecard to be added to the Official freeLLMcompress Leaderboard!"
 title: "[Benchmark] <CPU Model> — <tok/s> on <Model>"
 labels: ["benchmark", "leaderboard"]
@@ -13,7 +13,7 @@ body:
         ```
         or the live 30-second model benchmark (which prints a pre-filled submission link):
         ```bash
-        ./modchip bench
+        ./freeLLM bench
         ```
         and paste your output below!
 
@@ -59,7 +59,7 @@ body:
     id: terminal_output
     attributes:
       label: "Terminal Output Paste"
-      description: "Paste the full output of ./modchip bench or check_cpu_readiness.py"
+      description: "Paste the full output of ./freeLLM bench or check_cpu_readiness.py"
       render: shell
     validations:
       required: true

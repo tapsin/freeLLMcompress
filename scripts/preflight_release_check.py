@@ -123,7 +123,7 @@ def check_version_and_build_parity(manifest: dict[str, Any], g: GateResult) -> N
         ("RELEASE_NOTES.md", tag),
         ("ARCHITECTURE.md", tag),
         ("install.sh", tag),
-        ("modchip", tag),
+        ("freeLLM", tag),
     ]
     for rel, needle in version_targets:
         p = REPO_ROOT / rel
@@ -172,7 +172,7 @@ def check_version_and_build_parity(manifest: dict[str, Any], g: GateResult) -> N
                 f"{manifest['patch_file']} SHA-256 mismatch: "
                 f"actual={actual_sha}, manifest={manifest['patch_sha256']}"
             )
-        for doc in ("README.md", "RELEASE_NOTES.md", "modchip"):
+        for doc in ("README.md", "RELEASE_NOTES.md", "freeLLM"):
             txt = (REPO_ROOT / doc).read_text(encoding="utf-8")
             if actual_sha not in txt:
                 g.fail(f"{doc}: missing active patch SHA-256 {actual_sha[:12]}...")
@@ -278,7 +278,7 @@ def check_rc_header_sync(manifest: dict[str, Any], g: GateResult) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Gate 4: SHA-256 Parity (install.sh, modchip download-bin & checksums, docs) & Pinned HF MODEL_REV
+# Gate 4: SHA-256 Parity (install.sh, freeLLM download-bin & checksums, docs) & Pinned HF MODEL_REV
 # ---------------------------------------------------------------------------
 def _extract_bash_fn(script_txt: str, fn_name: str) -> str:
     m = re.search(rf"^{re.escape(fn_name)}\(\)\s*\{{", script_txt, re.MULTILINE)
@@ -291,7 +291,7 @@ def _extract_bash_fn(script_txt: str, fn_name: str) -> str:
 
 def check_hashes_and_pinned_revs(manifest: dict[str, Any], g: GateResult) -> None:
     install_sh = (REPO_ROOT / "install.sh").read_text(encoding="utf-8")
-    modchip_sh = (REPO_ROOT / "modchip").read_text(encoding="utf-8")
+    modchip_sh = (REPO_ROOT / "freeLLM").read_text(encoding="utf-8")
     rel_notes = (REPO_ROOT / "RELEASE_NOTES.md").read_text(encoding="utf-8")
     readme_md = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
 
@@ -316,11 +316,11 @@ def check_hashes_and_pinned_revs(manifest: dict[str, Any], g: GateResult) -> Non
         if exp and exp not in install_bin_shas:
             g.fail(f"install.sh: EXPECTED_BIN_SHA256 missing/mismatched for {srv_name} (expected {exp[:12]}...)")
 
-    # 4. Explicitly verify modchip cmd_download_bin() hashes (NOT just cmd_checksums!)
+    # 4. Explicitly verify freeLLM cmd_download_bin() hashes (NOT just cmd_checksums!)
     dl_fn = _extract_bash_fn(modchip_sh, "cmd_download_bin")
     cs_fn = _extract_bash_fn(modchip_sh, "cmd_checksums")
     if not dl_fn:
-        g.fail("modchip: could not locate cmd_download_bin() function")
+        g.fail("freeLLM: could not locate cmd_download_bin() function")
     else:
         dl_shas = set(re.findall(r'(?:srv|cli|bnc|ppl|qnt)_sha256="([0-9a-f]{64})"', dl_fn))
         for tool in ("llama-server", "llama-cli", "llama-bench", "llama-perplexity", "llama-quantize"):
@@ -328,12 +328,12 @@ def check_hashes_and_pinned_revs(manifest: dict[str, Any], g: GateResult) -> Non
                 art = f"{tool}-modchip-linux-x86_64-{isa}"
                 exp = artifacts.get(art)
                 if exp and exp not in dl_shas:
-                    g.fail(f"modchip cmd_download_bin(): missing/mismatched SHA-256 for {art} (expected {exp[:12]}...)")
+                    g.fail(f"freeLLM cmd_download_bin(): missing/mismatched SHA-256 for {art} (expected {exp[:12]}...)")
 
     if not cs_fn:
-        g.fail("modchip: could not locate cmd_checksums() function")
+        g.fail("freeLLM: could not locate cmd_checksums() function")
 
-    # 5. Manifest artifact hashes must appear consistently in RELEASE_NOTES.md, README.md, and modchip cmd_checksums()
+    # 5. Manifest artifact hashes must appear consistently in RELEASE_NOTES.md, README.md, and freeLLM cmd_checksums()
     all_artifacts = {}
     all_artifacts.update(artifacts)
     all_artifacts.update(gh_only)
@@ -346,7 +346,7 @@ def check_hashes_and_pinned_revs(manifest: dict[str, Any], g: GateResult) -> Non
         if expected_sha not in readme_md:
             g.fail(f"README.md: missing SHA-256 {expected_sha[:12]}... for {artifact}")
         if cs_fn and expected_sha not in cs_fn:
-            g.fail(f"modchip cmd_checksums(): missing SHA-256 {expected_sha[:12]}... for {artifact}")
+            g.fail(f"freeLLM cmd_checksums(): missing SHA-256 {expected_sha[:12]}... for {artifact}")
 
 
 # ---------------------------------------------------------------------------
@@ -583,7 +583,7 @@ def check_runtime_invariants(_manifest: dict[str, Any], g: GateResult) -> None:
 def check_syntax_and_tests(run_cpp: bool, g: GateResult) -> None:
     shell_files = [
         p for p in git_tracked_files()
-        if p.suffix == ".sh" or p.name in {"install.sh", "modchip"}
+        if p.suffix == ".sh" or p.name in {"install.sh", "freeLLM"}
     ]
     for sh in shell_files:
         res = run_cmd(["bash", "-n", str(sh)])
