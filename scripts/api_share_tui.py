@@ -319,18 +319,24 @@ def _prompt(stdscr, label: str) -> str:
     import curses
 
     h, w = stdscr.getmaxyx()
-    curses.curs_set(1)
+    try:
+        curses.curs_set(1)
+    except curses.error:
+        pass
     stdscr.timeout(-1)
     stdscr.addnstr(h - 3, 2, label, w - 4)
     stdscr.clrtoeol()
     stdscr.refresh()
     try:
-        raw = stdscr.getstr(h - 3, 2 + len(label), 40)
+        raw = stdscr.getstr(h - 3, min(2 + len(label), max(0, w - 2)), 40)
         return raw.decode("utf-8", "replace").strip()
     except curses.error:
         return ""
     finally:
-        curses.curs_set(0)
+        try:
+            curses.curs_set(0)
+        except curses.error:
+            pass
         stdscr.timeout(1000)
 
 
@@ -399,10 +405,6 @@ def curses_ui(cfg: dict) -> None:
             elif key == "c":
                 data = write_client_config(cfg)
                 message = f"Client config written to {CLIENT_PATH}"
-                try:
-                    curses.set_escdelay(25)
-                except AttributeError:
-                    pass
                 _ = data
             elif key == "r":
                 message = "Refreshed."
