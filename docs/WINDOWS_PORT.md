@@ -3,7 +3,7 @@
 **Project:** `freeLLMcompress` `v3.2.2` (`Qwen3.8-Flash-Next-MaxQ-64GB` `53.99 GiB` & `MaxQ-32GB` `35.71 GiB`, `DeepSeek-V4-Flash-0731-MaxQ-v4` `57.99 GiB`, and `NVIDIA-Nemotron-3.5-30B-A3B` `VQ3-64` `13.30 GiB` / `MaxQ-16GB` `13.39 GiB` / `Abliterated-VQ3-64` `13.30 GiB`)
 **Test machine:** AMD Ryzen 7 9800X3D (8C/16T, 96 MB L3) · 64 GB DDR5 · NVIDIA RTX 4070 Ti 12 GB · NVMe PCIe 5.0
 **OS:** Windows 11 Pro · engine built with MinGW-w64 GCC (UCRT64) + CMake + Ninja, `-march=native` (AVX-512F/BW/VBMI/VNNI/BF16)
-**Original Port & 1M-Context Verification:** [`@MR1KRAKEN`](https://github.com/MR1KRAKEN) ([PR #27](https://github.com/tapsin/freeLLMcompress/pull/27), [Issue #28](https://github.com/tapsin/freeLLMcompress/issues/28)); x64 AVX-512 ABI & `VQ3` update in `commit 54c89bf` ([Issue #31](https://github.com/tapsin/freeLLMcompress/issues/31)); unified `v3.2.2` `RouteCrack 2.0` + Quantized Split-KV + Native HARP-Cache v2 + Bounded-Error Inkling-2 Fusion rebase on `llama.cpp` `46eb1742d` (`b12604`)
+**Original Port & 1M-Context Verification:** [`@MR1KRAKEN`](https://github.com/MR1KRAKEN) ([PR #27](https://github.com/synchopate/llama-modchip/pull/27), [Issue #28](https://github.com/synchopate/llama-modchip/issues/28)); x64 AVX-512 ABI & `VQ3` update in `commit 54c89bf` ([Issue #31](https://github.com/synchopate/llama-modchip/issues/31)); unified `v3.2.2` `RouteCrack 2.0` + Quantized Split-KV + Native HARP-Cache v2 + Bounded-Error Inkling-2 Fusion rebase on `llama.cpp` `46eb1742d` (`b12604`)
 
 ---
 
@@ -23,7 +23,7 @@ Five source and toolchain fixes are integrated into [`patches/freeLLMcompress-v3
 | 2 | `ggml/src/ggml-cpu/ggml-cpu.c` | `__thread` and `__attribute__((aligned(64)))` are GCC-only | `MC_TLS` = `__declspec(thread)`; buffer aligned with `__declspec(align(64))` under `_MSC_VER` |
 | 3 | `ggml/src/ggml-cpu/arch/x86/quants.c` | `__builtin_ctz(m)` inside the AVX-512 path | MSVC path uses `_BitScanForward` (`mc_ctz32`) |
 | 4 | `src/llama-graph.cpp` | `ggml_dsv4_skip_csa_comp` is defined in a C file but referenced from C++ | C linkage declared under `_MSC_VER`; MinGW behaviour unchanged |
-| 5 | `patches/freeLLMcompress-v3.2.patch` & `windows/build_patched_engine.ps1` | On Windows x64, `XMM6..XMM15` are callee-saved (`128-bit`), PE/COFF `.rdata` only guarantees 16-byte section alignment (`vmovdqa64` faults on 64-byte tables), and default `1–2 MB` Windows thread stacks overflow during deep graph builds ([Issue #31](https://github.com/tapsin/freeLLMcompress/issues/31)) | Replaced aligned 512-bit constant loads with unaligned `_mm512_loadu_si512` (`vmovdqu64`), isolated heavy AVX-512 kernels to avoid GCC UCRT64 `XMM6..XMM15` prologue/epilogue clobbers, and set `-Wl,--stack,16777216` (`16 MB` stack) |
+| 5 | `patches/freeLLMcompress-v3.2.patch` & `windows/build_patched_engine.ps1` | On Windows x64, `XMM6..XMM15` are callee-saved (`128-bit`), PE/COFF `.rdata` only guarantees 16-byte section alignment (`vmovdqa64` faults on 64-byte tables), and default `1–2 MB` Windows thread stacks overflow during deep graph builds ([Issue #31](https://github.com/synchopate/llama-modchip/issues/31)) | Replaced aligned 512-bit constant loads with unaligned `_mm512_loadu_si512` (`vmovdqu64`), isolated heavy AVX-512 kernels to avoid GCC UCRT64 `XMM6..XMM15` prologue/epilogue clobbers, and set `-Wl,--stack,16777216` (`16 MB` stack) |
 
 One runtime constraint: for `deepseek4`/MLA (and recommended for `qwen4exp`/GQA) the KV cache uses **matching K and V types** (`-ctk q8_0 -ctv q8_0`).
 
@@ -43,10 +43,10 @@ Key flags: `-DGGML_NATIVE=ON -DGGML_OPENMP=OFF -DBUILD_SHARED_LIBS=OFF -DCMAKE_E
 
 ## 4. Measured performance (`Ryzen 9 9950X3D` & `Ryzen 7 9800X3D`, `DeepSeek-V4-Flash 284B`)
 
-**AMD Ryzen 9 9950X3D** (`16C/32T`, `2 CCDs`, `128 MB` L3, `128 GB` DDR5-6000, `-t 16`, KV `q8_0`, flash-attn on, `DeepSeek-V4-Flash-0731-Abliterated-Fractal` `56.93 GiB` — [`@kevinblo`, Issue #33](https://github.com/tapsin/freeLLMcompress/issues/33)):
+**AMD Ryzen 9 9950X3D** (`16C/32T`, `2 CCDs`, `128 MB` L3, `128 GB` DDR5-6000, `-t 16`, KV `q8_0`, flash-attn on, `DeepSeek-V4-Flash-0731-Abliterated-Fractal` `56.93 GiB` — [`@kevinblo`, Issue #33](https://github.com/synchopate/llama-modchip/issues/33)):
 - **CPU, Top-K 6 (unpruned default)**: **`27.55 ± 0.05 tok/s` `pp512`** · **`8.11 ± 0.07 tok/s` `tg128`** (`+28%` decode and `+29%` prefill vs 1-CCD `9800X3D` Top-6 thanks to dual-CCD GMI3 read bandwidth).
 
-**AMD Ryzen 7 9800X3D** (`8C/16T`, `96 MB` L3, `64 GB` DDR5, `llama-bench -r 3`, `-t 8`, KV `q8_0`, flash-attn on — [`@MR1KRAKEN`, Issue #28](https://github.com/tapsin/freeLLMcompress/issues/28)):
+**AMD Ryzen 7 9800X3D** (`8C/16T`, `96 MB` L3, `64 GB` DDR5, `llama-bench -r 3`, `-t 8`, KV `q8_0`, flash-attn on — [`@MR1KRAKEN`, Issue #28](https://github.com/synchopate/llama-modchip/issues/28)):
 
 | Configuration | pp512 | tg128 |
 | :--- | ---: | ---: |

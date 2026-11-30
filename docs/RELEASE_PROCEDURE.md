@@ -94,7 +94,7 @@ python3 scripts/preflight_release_check.py --strict --run-cpp-tests
    - `./freeLLM checksums` -> matches `release_manifest.json`
    - `python3 scripts/check_cpu_readiness.py --no-bench` -> clean exit, accurate ISA (`avx512f + avx512_vbmi + avx512_vnni`) & preset tiers
    - `python3 scripts/freeLLMcompress.py --model /path/to/model.gguf --print-cmd` -> emits expected `--spec-type`, `-ub`, `--poll 0 --poll-batch 0`
-2. Merge PR after GitHub Actions [`preflight.yml`](../.github/workflows/preflight.yml) is green.
+2. Merge PR after CI is green (`python3 scripts/preflight_release_check.py --strict` passes locally).
 3. Tag & publish:
    ```bash
    git tag -a vX.Y.Z -m "freeLLMcompress vX.Y.Z"
