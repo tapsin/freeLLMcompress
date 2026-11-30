@@ -39,8 +39,8 @@
     "tools/server/rc_harp_radix.h"
   ],
   "mirrors": {
-    "github_release_base": "https://github.com/tapsin/freeLLMcompress/releases/download/v3.2.2",
-    "hf_binary_fallback_base": "https://huggingface.co/Tapsin/Qwen3.8-Flash-Next-MaxQ-64GB-GGUF/resolve/main"
+    "github_release_base": "https://github.com/synchopate/llama-modchip/releases/download/v3.2.2",
+    "hf_binary_fallback_base": "https://huggingface.co/synchopate/Qwen3.8-Flash-Next-MaxQ-64GB-GGUF/resolve/main"
   },
   "artifacts": {
     "llama-server-modchip-linux-x86_64-avx512": "c673cad9e7aa45e2351e92247ebf9791a934b835cf6a1f3e9c7e46f27b25bdc6",
@@ -57,7 +57,7 @@
     "llama-quantize-modchip-linux-x86_64-avx2": "b33bd3da311ec61daea7e8f626e2108642e9d077d40bdc36b685efa0942eb1ac"
   },
   "github_only_artifacts": {
-    "freeLLMcompress-v3.2.2-linux-x86_64.tar.gz": "7ce80d0109e8d580833bfe3c7988f0c8402774ad91b2212a6f67de76b547f228"
+    "llama-modchip-v3.2.2-linux-x86_64.tar.gz": "7ce80d0109e8d580833bfe3c7988f0c8402774ad91b2212a6f67de76b547f228"
   },
   "benchmarks": [
     {
@@ -65,7 +65,7 @@
       "docs": [
         "README.md",
         "RELEASE_NOTES.md",
-        "benchmarks/QUALITY_GATE_VQ3_64.md",
+        "benchmarks/QUALITY_GATE_VQ3_64.md"
       ],
       "key_metrics": {
         "configs.config1_pure_n1.aggregate_tok_per_s": 8.67,
@@ -92,7 +92,7 @@
       "docs": [
         "README.md",
         "RELEASE_NOTES.md",
-        "benchmarks/QUALITY_GATE_VQ3_64.md",
+        "benchmarks/QUALITY_GATE_VQ3_64.md"
       ],
       "key_metrics": {
         "configs.config1_pure_n1.aggregate_tok_per_s": 22.6,
@@ -106,7 +106,7 @@
         "README.md",
         "RELEASE_NOTES.md",
         "ARCHITECTURE.md",
-        "FAQ.md",
+        "FAQ.md"
       ],
       "key_metrics": {
         "configs.unfused_nta_off.pp512_tok_per_s": 92.98,
@@ -121,7 +121,7 @@
         "README.md",
         "RELEASE_NOTES.md",
         "ARCHITECTURE.md",
-        "FAQ.md",
+        "FAQ.md"
       ],
       "key_metrics": {
         "blind_mc_563.configs.base_R3.micro_pct": 68.21,

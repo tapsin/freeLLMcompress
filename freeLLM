@@ -698,8 +698,8 @@ cmd_download_bin() {
     fi
     local srv_asset="llama-server-modchip-linux-x86_64-${isa_suffix}"
     local cli_asset="llama-cli-modchip-linux-x86_64-${isa_suffix}"
-    local base_url="https://github.com/tapsin/freeLLMcompress/releases/download/v3.2.2"
-    local fallback_url="https://huggingface.co/Tapsin/Qwen3.8-Flash-Next-MaxQ-64GB-GGUF/resolve/main"
+    local base_url="https://github.com/synchopate/llama-modchip/releases/download/v3.2.2"
+    local fallback_url="https://huggingface.co/synchopate/Qwen3.8-Flash-Next-MaxQ-64GB-GGUF/resolve/main"
     local tools_msg="${srv_asset} & ${cli_asset}"
     [[ "$all_tools" == "1" ]] && tools_msg="${srv_asset}, ${cli_asset}, llama-bench, llama-perplexity & llama-quantize"
     echo -e "${CYAN}[*] CPUID detected '${isa_suffix}' ISA — downloading portable v3.2.2 ${tools_msg} (static libgomp/libstdc++, GLIBC <= 2.30)...${RESET}"

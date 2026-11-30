@@ -395,7 +395,7 @@ else
             MODEL_PRESET="qwen38-64gb"
             MODEL_FAMILY="qwen38"
             MODEL_LABEL="Qwen3.8-Flash-Next-MaxQ-64GB (176.5B (5B Active) · 53.99 GiB · 2 shards)"
-            MODEL_REPO="Tapsin/Qwen3.8-Flash-Next-MaxQ-64GB-GGUF"
+            MODEL_REPO="synchopate/Qwen3.8-Flash-Next-MaxQ-64GB-GGUF"
             MODEL_REV="c0e7f6a3df86b2fac578e504b9c8b65ac420f28d"
             MODEL_SUBDIR="qwen38-maxq-64gb"
             MODEL_SHARDS=(
@@ -413,7 +413,7 @@ else
             MODEL_FAMILY="qwen38"
             IS_ABLITERATED=1
             MODEL_LABEL="Qwen3.8-Flash-Next-MaxQ-64GB-Abliterated (176.5B (5B Active) · 53.99 GiB · v3.0-r2 Heretic-2 · 0.0818 KLD + blk.48 MTP · 2 shards)"
-            MODEL_REPO="Tapsin/Qwen3.8-Flash-Next-MaxQ-64GB-Abliterated-GGUF"
+            MODEL_REPO="synchopate/Qwen3.8-Flash-Next-MaxQ-64GB-Abliterated-GGUF"
             MODEL_REV="0a7cac7fdf7d8c299a5e3979ef79680cfa21b585"
             MODEL_SUBDIR="qwen38-maxq-64gb-ablit"
             MODEL_SHARDS=(
@@ -430,7 +430,7 @@ else
             MODEL_PRESET="dsv4-maxq"
             MODEL_FAMILY="dsv4"
             MODEL_LABEL="DeepSeek-V4-Flash-0731-MaxQ-v4 (284B · 57.99 GiB · 3 shards)"
-            MODEL_REPO="Tapsin/DeepSeek-V4-Flash-0731-MaxQ-v4-64GB-CPU-GGUF"
+            MODEL_REPO="synchopate/DeepSeek-V4-Flash-0731-MaxQ-v4-64GB-CPU-GGUF"
             MODEL_REV="48356a120e78c01e82f425a74380f46f3925fb9c"
             MODEL_SUBDIR="dsv4-maxq-v4"
             MODEL_SHARDS=(
@@ -449,7 +449,7 @@ else
             MODEL_PRESET="qwen38-32gb"
             MODEL_FAMILY="qwen38"
             MODEL_LABEL="Qwen3.8-Flash-Next-MaxQ-32GB (176.5B (5B Active) · 24.98 GiB Shard 1 + 10.73 GiB Lazy PLE)"
-            MODEL_REPO="Tapsin/Qwen3.8-Flash-Next-MaxQ-32GB-GGUF"
+            MODEL_REPO="synchopate/Qwen3.8-Flash-Next-MaxQ-32GB-GGUF"
             MODEL_REV="ae6abb575d0a09e7b6178258361f9d933cbe3be2"
             MODEL_SUBDIR="qwen38-maxq-32gb"
             MODEL_SHARDS=(
@@ -467,7 +467,7 @@ else
             MODEL_FAMILY="qwen38"
             IS_ABLITERATED=1
             MODEL_LABEL="Qwen3.8-Flash-Next-MaxQ-32GB-Abliterated (176.5B (5B Active) · 24.98 GiB Shard 1 + Lazy PLE · v3.0-r2 Heretic-2 · 0.0818 KLD + blk.48 MTP)"
-            MODEL_REPO="Tapsin/Qwen3.8-Flash-Next-MaxQ-32GB-Abliterated-GGUF"
+            MODEL_REPO="synchopate/Qwen3.8-Flash-Next-MaxQ-32GB-Abliterated-GGUF"
             MODEL_REV="a3b3ddaf955e7f11f6d487cbe9bddf0454ce83b9"
             MODEL_SUBDIR="qwen38-maxq-32gb-ablit"
             MODEL_SHARDS=(
@@ -484,7 +484,7 @@ else
             MODEL_PRESET="nemotron-vq3"
             MODEL_FAMILY="nemotron"
             MODEL_LABEL="NVIDIA-Nemotron-3.5-30B-A3B-VQ3-64 (30B · 13.30 GiB · v3.2.2 CPU-Turbo)"
-            MODEL_REPO="Tapsin/NVIDIA-Nemotron-3.5-30B-A3B-VQ3-64-CPU-GGUF"
+            MODEL_REPO="synchopate/NVIDIA-Nemotron-3.5-30B-A3B-VQ3-64-CPU-GGUF"
             MODEL_REV="d113f815ec2b24d9a1b2cb5f825a318ba37b183b"
             MODEL_SHARDS=("NVIDIA-Nemotron-3.5-30B-A3B-VQ3-64.gguf")
             MODEL_SHARD_SIZES=(14282559040)
@@ -494,7 +494,7 @@ else
             MODEL_PRESET="nemotron-maxq-16gb"
             MODEL_FAMILY="nemotron"
             MODEL_LABEL="NVIDIA-Nemotron-3.5-30B-A3B-MaxQ-16GB (30B · 13.39 GiB · 100% standard ggml)"
-            MODEL_REPO="Tapsin/NVIDIA-Nemotron-3.5-30B-A3B-MaxQ-16GB-GGUF"
+            MODEL_REPO="synchopate/NVIDIA-Nemotron-3.5-30B-A3B-MaxQ-16GB-GGUF"
             MODEL_REV="c858974ad057526f42165d789cfe9e04865738f8"
             MODEL_SHARDS=("NVIDIA-Nemotron-3.5-30B-A3B-MaxQ-16GB.gguf")
             MODEL_SHARD_SIZES=(14382336640)
@@ -505,7 +505,7 @@ else
             MODEL_FAMILY="nemotron"
             IS_ABLITERATED=1
             MODEL_LABEL="NVIDIA-Nemotron-3.5-30B-A3B-Abliterated-VQ3-64 (30B · 13.30 GiB · v3.2.2)"
-            MODEL_REPO="Tapsin/NVIDIA-Nemotron-3.5-30B-A3B-Abliterated-VQ3-64-CPU-GGUF"
+            MODEL_REPO="synchopate/NVIDIA-Nemotron-3.5-30B-A3B-Abliterated-VQ3-64-CPU-GGUF"
             MODEL_REV="eb42aabff286f7d5b68ac81269b1d670544089cf"
             MODEL_SHARDS=("NVIDIA-Nemotron-3.5-30B-A3B-Abliterated-VQ3-64.gguf")
             MODEL_SHARD_SIZES=(14282559488)
@@ -515,7 +515,7 @@ else
             MODEL_PRESET="monza"
             MODEL_FAMILY="inkling2"
             MODEL_LABEL="Inkling-2-Mini Monza-RS v3 (26.07B / 128 experts · 14.34 GiB · Apache 2.0 · 100% std ggml)"
-            MODEL_REPO="Tapsin/Inkling-2-Mini-Monza-RS-v3-GGUF"
+            MODEL_REPO="synchopate/Inkling-2-Mini-Monza-RS-v3-GGUF"
             MODEL_REV="7408782fc083d8c1a53c8a52be0cc3bfd9381990"
             MODEL_SHARDS=("Inkling-2-Mini-Monza-RS-v3-Ultimate.gguf")
             MODEL_SHARD_SIZES=(15398405888)
@@ -532,7 +532,7 @@ else
             MODEL_PRESET="dsv4-maxq"
             MODEL_FAMILY="dsv4"
             MODEL_LABEL="DeepSeek-V4-Flash-0731-MaxQ-v4 (284B · 57.99 GiB · 3 shards)"
-            MODEL_REPO="Tapsin/DeepSeek-V4-Flash-0731-MaxQ-v4-64GB-CPU-GGUF"
+            MODEL_REPO="synchopate/DeepSeek-V4-Flash-0731-MaxQ-v4-64GB-CPU-GGUF"
             MODEL_REV="48356a120e78c01e82f425a74380f46f3925fb9c"
             MODEL_SUBDIR="dsv4-maxq-v4"
             MODEL_SHARDS=(
@@ -551,7 +551,7 @@ else
             MODEL_PRESET="nemotron-fractal"
             MODEL_FAMILY="nemotron"
             MODEL_LABEL="NVIDIA-Nemotron-3.5-30B-A3B-Fractal-64 (30B · 14.36 GiB · v3.2.2)"
-            MODEL_REPO="Tapsin/NVIDIA-Nemotron-3.5-30B-A3B-Fractal-64-CPU-GGUF"
+            MODEL_REPO="synchopate/NVIDIA-Nemotron-3.5-30B-A3B-Fractal-64-CPU-GGUF"
             MODEL_REV="d1336d5828ed475d4bd6e6604cadf52250a4c818"
             MODEL_SHARDS=("NVIDIA-Nemotron-3.5-30B-A3B-Fractal-64.gguf")
             MODEL_SHARD_SIZES=(15420034624)
@@ -682,8 +682,8 @@ LLAMA_BUILD_DIR="${WORKSPACE_DIR}/llama.cpp"
 
 PREBUILT_OK=0
 if [[ "$USE_PREBUILT" == "1" && -n "$X86_PREBUILT_ASSET" ]]; then
-    ASSET_URL="https://github.com/tapsin/freeLLMcompress/releases/download/v3.2.2/${X86_PREBUILT_ASSET}"
-    FALLBACK_ASSET_URL="https://huggingface.co/Tapsin/Qwen3.8-Flash-Next-MaxQ-64GB-GGUF/resolve/main/${X86_PREBUILT_ASSET}"
+    ASSET_URL="https://github.com/synchopate/llama-modchip/releases/download/v3.2.2/${X86_PREBUILT_ASSET}"
+    FALLBACK_ASSET_URL="https://huggingface.co/synchopate/Qwen3.8-Flash-Next-MaxQ-64GB-GGUF/resolve/main/${X86_PREBUILT_ASSET}"
     EXPECTED_BIN_SHA256="9465fa9c21eabf8b843997e95537b5b545313e8181b25cbfd3a6449549b827d8"
     [[ "$X86_PREBUILT_ASSET" == *-avx512 ]] && EXPECTED_BIN_SHA256="c673cad9e7aa45e2351e92247ebf9791a934b835cf6a1f3e9c7e46f27b25bdc6"
     echo "[*] CPUID selected portable v3.2.2 precompiled binary: ${X86_PREBUILT_ASSET}"

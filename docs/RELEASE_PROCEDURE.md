@@ -76,15 +76,15 @@ python3 scripts/preflight_release_check.py --strict --run-cpp-tests
 
 ## Gate 5 — Dual-Mirror Artifact Publish & SHA-256 Lock (GitHub Release + HF Mirror)
 1. Upload all prebuilt portable Linux binaries (`llama-server`, `llama-cli`, `llama-bench`, `llama-perplexity`, `llama-quantize` for `avx512`, `avx2`, and generic fallback) to **both**:
-   - **Primary:** GitHub Release draft `vX.Y.Z` (`https://github.com/tapsin/freeLLMcompress/releases/download/vX.Y.Z`)
-   - **Fallback:** HuggingFace binary mirror (`https://huggingface.co/Tapsin/Qwen3.8-Flash-Next-MaxQ-64GB-GGUF/resolve/main`)
-   - Upload release bundle tarballs (e.g. `freeLLMcompress-vX.Y.Z-linux-x86_64.tar.gz`) to GitHub Release `vX.Y.Z` and record under `github_only_artifacts` in `release_manifest.json`.
+   - **Primary:** GitHub Release draft `vX.Y.Z` (`https://github.com/synchopate/llama-modchip/releases/download/vX.Y.Z`)
+   - **Fallback:** HuggingFace binary mirror (`https://huggingface.co/synchopate/Qwen3.8-Flash-Next-MaxQ-64GB-GGUF/resolve/main`)
+   - Upload release bundle tarballs (e.g. `llama-modchip-vX.Y.Z-linux-x86_64.tar.gz`) to GitHub Release `vX.Y.Z` and record under `github_only_artifacts` in `release_manifest.json`.
 2. Update `release_manifest.json`, `README.md`, `RELEASE_NOTES.md`, `install.sh`, and `freeLLM` with exact final SHA-256s.
 3. Run remote dual-mirror verification:
    ```bash
    python3 scripts/preflight_release_check.py --strict --verify-remote
    ```
-   Confirms HTTP `200` + exact matching `Content-Length` across **both** GitHub Release and HuggingFace mirror URLs for every dual-mirror binary (plus HF LFS SHA-256 header parity when exposed), exact SHA-256 parity of remote `SHA256SUMS` and `freeLLMcompress-vX.Y.patch` against `release_manifest.json`, and HTTP `200` on GitHub for release tarballs.
+   Confirms HTTP `200` + exact matching `Content-Length` across **both** GitHub Release and HuggingFace mirror URLs for every dual-mirror binary (plus HF LFS SHA-256 header parity when exposed), exact SHA-256 parity of remote `SHA256SUMS` and `llama-modchip-vX.Y.patch` against `release_manifest.json`, and HTTP `200` on GitHub for release tarballs.
 
 ---
 
