@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "release_version": "3.2.2",
+  "release_tag": "v3.2.2",
+  "patch_file": "patches/freeLLMcompress-v3.2.patch",
+  "patch_sha256": "fa74822e6d4ac9bd5460eda34d5908753128585ae2236bb29f7a14fef79d002c",
+  "upstream_llama_cpp": {
+    "commit": "46eb1742d",
+    "build_number": 12604
+  },
+  "abi_enums": {
+    "41": {
+      "c_name": "GGML_TYPE_Q1_0",
+      "py_name": "q1_0"
+    },
+    "42": {
+      "c_name": "GGML_TYPE_Q2_0",
+      "py_name": "q2_0"
+    },
+    "43": {
+      "c_name": "GGML_TYPE_F8_E4M3",
+      "py_name": "f8_e4m3"
+    },
+    "44": {
+      "c_name": "GGML_TYPE_FRACTAL_64",
+      "py_name": "fractal_64"
+    },
+    "45": {
+      "c_name": "GGML_TYPE_VQ3_64",
+      "py_name": "vq3_64"
+    }
+  },
+  "rc_synced_headers": [
+    "rc_arbiter_l1.h",
+    "rc_predictor.h",
+    "rc_routecrack2.h",
+    "rc_stockfish.h",
+    "rc_trie_v2.h",
+    "tools/server/rc_harp_radix.h"
+  ],
+  "mirrors": {
+    "github_release_base": "https://github.com/tapsin/freeLLMcompress/releases/download/v3.2.2",
+    "hf_binary_fallback_base": "https://huggingface.co/Tapsin/Qwen3.8-Flash-Next-MaxQ-64GB-GGUF/resolve/main"
+  },
+  "artifacts": {
+    "llama-server-modchip-linux-x86_64-avx512": "c673cad9e7aa45e2351e92247ebf9791a934b835cf6a1f3e9c7e46f27b25bdc6",
+    "llama-server-modchip-linux-x86_64-avx2": "9465fa9c21eabf8b843997e95537b5b545313e8181b25cbfd3a6449549b827d8",
+    "llama-server-modchip-linux-x86_64": "9465fa9c21eabf8b843997e95537b5b545313e8181b25cbfd3a6449549b827d8",
+    "llama-cli-modchip-linux-x86_64-avx512": "cd949bf1785b747952a802007195db6b927f46fbff2f126743787d064250db79",
+    "llama-cli-modchip-linux-x86_64-avx2": "ff13d9fa32a3ba6502aedacad2ccf2598d18312ccbe6de8cb9cde3a5d5bb7301",
+    "llama-cli-modchip-linux-x86_64": "ff13d9fa32a3ba6502aedacad2ccf2598d18312ccbe6de8cb9cde3a5d5bb7301",
+    "llama-bench-modchip-linux-x86_64-avx512": "fd6a9624417921b20c363e6958807fe16e222fd37fd8d3d53eda5c49a29c67c2",
+    "llama-bench-modchip-linux-x86_64-avx2": "7a5b5146638954e7a5206fb7398fa298cd7ca890ac5f04a14d9dabb022241c19",
+    "llama-perplexity-modchip-linux-x86_64-avx512": "19f35504b91a392ad5682426737d1567e9fa13c33b19ce3662aa1f556932f08b",
+    "llama-perplexity-modchip-linux-x86_64-avx2": "2262daade88e4269bec9ed2dc8be1e735490833c903bf7612c8b7f880069667d",
+    "llama-quantize-modchip-linux-x86_64-avx512": "f34d3f046513d535d392dfaa6a44a2045a69abbfc945a71c4a5ee524bd2c3a43",
+    "llama-quantize-modchip-linux-x86_64-avx2": "b33bd3da311ec61daea7e8f626e2108642e9d077d40bdc36b685efa0942eb1ac"
+  },
+  "github_only_artifacts": {
+    "freeLLMcompress-v3.2.2-linux-x86_64.tar.gz": "7ce80d0109e8d580833bfe3c7988f0c8402774ad91b2212a6f67de76b547f228"
+  },
+  "benchmarks": [
+    {
+      "json": "benchmarks/results/qwen38_routecrack2_v31.json",
+      "docs": [
+        "README.md",
+        "RELEASE_NOTES.md",
+        "benchmarks/QUALITY_GATE_VQ3_64.md",
+      ],
+      "key_metrics": {
+        "configs.config1_pure_n1.aggregate_tok_per_s": 8.67,
+        "configs.config2b_v30_mtp_default.aggregate_tok_per_s": 13.94,
+        "configs.config3_routecrack2.aggregate_tok_per_s": 15.34
+      }
+    },
+    {
+      "json": "benchmarks/results/dsv4_routecrack2_v31.json",
+      "docs": [
+        "README.md",
+        "RELEASE_NOTES.md",
+        "benchmarks/QUALITY_GATE_VQ3_64.md",
+        "docs/DEEPSEEK_V4_OPTIMIZATIONS.md"
+      ],
+      "key_metrics": {
+        "configs.config1_pure_n1.aggregate_tok_per_s": 6.8,
+        "configs.config2_v30_ngram_map.aggregate_tok_per_s": 7.73,
+        "configs.config3_routecrack2.aggregate_tok_per_s": 7.79
+      }
+    },
+    {
+      "json": "benchmarks/results/nemotron_routecrack2_v31.json",
+      "docs": [
+        "README.md",
+        "RELEASE_NOTES.md",
+        "benchmarks/QUALITY_GATE_VQ3_64.md",
+      ],
+      "key_metrics": {
+        "configs.config1_pure_n1.aggregate_tok_per_s": 22.6,
+        "configs.config2_v30_ngram_map.aggregate_tok_per_s": 27.13,
+        "configs.config3_routecrack2.aggregate_tok_per_s": 28.2
+      }
+    },
+    {
+      "json": "benchmarks/results/inkling2_monza_v3_fuse_zen5_v321.json",
+      "docs": [
+        "README.md",
+        "RELEASE_NOTES.md",
+        "ARCHITECTURE.md",
+        "FAQ.md",
+      ],
+      "key_metrics": {
+        "configs.unfused_nta_off.pp512_tok_per_s": 92.98,
+        "configs.unfused_nta_off.tg128_tok_per_s": 10.4,
+        "configs.fused_nta_on.pp512_tok_per_s": 227.43,
+        "configs.fused_nta_on.tg128_tok_per_s": 13.29
+      }
+    },
+    {
+      "json": "benchmarks/results/inkling2_monza_v3_loopcd_v322.json",
+      "docs": [
+        "README.md",
+        "RELEASE_NOTES.md",
+        "ARCHITECTURE.md",
+        "FAQ.md",
+      ],
+      "key_metrics": {
+        "blind_mc_563.configs.base_R3.micro_pct": 68.21,
+        "blind_mc_563.configs.loopcd_logits_adaptive_w100_r0.micro_pct": 71.58,
+        "blind_mc_563.configs.placebo_negative_w_neg050_r0.micro_pct": 62.88,
+        "generation_safety_gate_60.configs.base_R3.total_pct": 91.67,
+        "generation_safety_gate_60.configs.loopcd_adaptive_w050_r0.total_pct": 93.33
+      }
+    }
+  ]
+}

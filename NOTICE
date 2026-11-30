@@ -1,0 +1,12 @@
+freeLLMcompress
+Copyright 2026 Sercan TAPŞIN
+
+This product is a rebranded distribution of the Apache-2.0 licensed
+"llama-modchip" project (https://github.com/synchopate/llama-modchip).
+Original copyright 2026 synchopate.
+
+Changes for this distribution: product name, repository links, author
+attribution, documentation headers, badges and promotional sections were
+changed; the upstream technical paper and funding files were removed.
+The original Apache License 2.0 text and copyright notice are retained in
+LICENSE as required by the license.
